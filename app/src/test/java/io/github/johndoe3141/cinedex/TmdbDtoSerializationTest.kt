@@ -1,8 +1,12 @@
 package io.github.johndoe3141.cinedex
 
+import io.github.johndoe3141.cinedex.data.TmdbContentFilter
 import io.github.johndoe3141.cinedex.data.remote.TmdbAccountStatesDto
+import io.github.johndoe3141.cinedex.data.remote.TmdbKnownForDto
 import io.github.johndoe3141.cinedex.data.remote.TmdbMovieDetailDto
+import io.github.johndoe3141.cinedex.data.remote.TmdbSearchResultDto
 import io.github.johndoe3141.cinedex.data.remote.TmdbV4ListDto
+import io.github.johndoe3141.cinedex.model.MediaType
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -106,5 +110,51 @@ class TmdbDtoSerializationTest {
         assertEquals("https://www.themoviedb.org/movie/693134/watch?locale=US", usProviders?.link)
         assertEquals(1, usProviders?.flatrate?.size)
         assertEquals("Max", usProviders?.flatrate?.first()?.providerName)
+    }
+
+    @Test
+    fun contentFilter_trendingPeople_filtersAdultAndLowVoteProfiles() {
+        val mainstreamActor = TmdbSearchResultDto(
+            id = 1,
+            adult = false,
+            mediaType = "person",
+            name = "Clint Eastwood",
+            knownFor = listOf(TmdbKnownForDto(adult = false, title = "Gran Torino", voteCount = 10500))
+        )
+        val flaggedAdultPerson = TmdbSearchResultDto(
+            id = 2,
+            adult = true,
+            mediaType = "person",
+            name = "Adult Performer",
+            knownFor = listOf(TmdbKnownForDto(adult = false, title = "Some Film", voteCount = 200))
+        )
+        val adultKnownForPerson = TmdbSearchResultDto(
+            id = 3,
+            adult = false,
+            mediaType = "person",
+            name = "Performer With Adult Credit",
+            knownFor = listOf(TmdbKnownForDto(adult = true, title = "Adult Film", voteCount = 120))
+        )
+        val obscureLowVotePerson = TmdbSearchResultDto(
+            id = 4,
+            adult = false,
+            mediaType = "person",
+            name = "Unflagged Low-Vote Trending Spike",
+            knownFor = listOf(TmdbKnownForDto(adult = false, title = "Obscure Title", voteCount = 8))
+        )
+
+        // With includeAdult = false on Trending People: only mainstreamActor passes
+        assertTrue(TmdbContentFilter.shouldIncludeSearchResult(mainstreamActor, MediaType.PERSON, includeAdult = false, isTrendingFeed = true))
+        assertFalse(TmdbContentFilter.shouldIncludeSearchResult(flaggedAdultPerson, MediaType.PERSON, includeAdult = false, isTrendingFeed = true))
+        assertFalse(TmdbContentFilter.shouldIncludeSearchResult(adultKnownForPerson, MediaType.PERSON, includeAdult = false, isTrendingFeed = true))
+        assertFalse(TmdbContentFilter.shouldIncludeSearchResult(obscureLowVotePerson, MediaType.PERSON, includeAdult = false, isTrendingFeed = true))
+
+        // On explicit Search (isTrendingFeed = false), non-adult indie/low-vote actors are still searchable
+        assertTrue(TmdbContentFilter.shouldIncludeSearchResult(obscureLowVotePerson, MediaType.PERSON, includeAdult = false, isTrendingFeed = false))
+        assertFalse(TmdbContentFilter.shouldIncludeSearchResult(flaggedAdultPerson, MediaType.PERSON, includeAdult = false, isTrendingFeed = false))
+
+        // When user explicitly enables includeAdult = true, everything passes
+        assertTrue(TmdbContentFilter.shouldIncludeSearchResult(flaggedAdultPerson, MediaType.PERSON, includeAdult = true, isTrendingFeed = true))
+        assertTrue(TmdbContentFilter.shouldIncludeSearchResult(obscureLowVotePerson, MediaType.PERSON, includeAdult = true, isTrendingFeed = true))
     }
 }

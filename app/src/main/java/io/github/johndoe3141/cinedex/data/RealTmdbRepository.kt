@@ -71,14 +71,45 @@ class RealTmdbRepository(
                 SearchFilter.TV_SHOWS -> MediaType.TV
                 SearchFilter.PEOPLE -> MediaType.PERSON
             }
-            val response = api.getTrending(trendingPath, language = language, page = page)
-            val items = response.results
-                .mapNotNull { it.toSearchResult(forcedType) }
-                .distinctBy { it.mediaType to it.id }
+
+            // TMDB's /trending endpoints ignore include_adult, so we filter client-side.
+            // For Trending People with adult filtering enabled, top up across up to 3 pages
+            // so heavily filtered trending pages still fill the screen cleanly.
+            val maxPagesToFetch = if (filter == SearchFilter.PEOPLE && !includeAdult) 3 else 1
+            val collected = mutableListOf<SearchResultItem>()
+            var currentPage = page
+            var totalPages = page
+
+            for (attempt in 0 until maxPagesToFetch) {
+                val response = api.getTrending(trendingPath, language = language, page = currentPage)
+                totalPages = response.totalPages
+                val pageItems = response.results
+                    .filter { dto ->
+                        TmdbContentFilter.shouldIncludeSearchResult(
+                            dto = dto,
+                            forcedType = forcedType,
+                            includeAdult = includeAdult,
+                            isTrendingFeed = true
+                        )
+                    }
+                    .mapNotNull { it.toSearchResult(forcedType, includeAdult = includeAdult) }
+                collected += pageItems
+
+                val uniqueSoFar = collected.distinctBy { it.mediaType to it.id }
+                if (uniqueSoFar.size >= MIN_TRENDING_PAGE_ITEMS || currentPage >= totalPages) {
+                    return PagedSearchResult(
+                        page = currentPage,
+                        totalPages = totalPages,
+                        items = uniqueSoFar
+                    )
+                }
+                currentPage++
+            }
+
             return PagedSearchResult(
-                page = response.page,
-                totalPages = response.totalPages,
-                items = items
+                page = currentPage,
+                totalPages = totalPages,
+                items = collected.distinctBy { it.mediaType to it.id }
             )
         }
 
@@ -113,7 +144,15 @@ class RealTmdbRepository(
             ) to MediaType.PERSON
         }
         val items = response.results
-            .mapNotNull { it.toSearchResult(forcedType) }
+            .filter { dto ->
+                TmdbContentFilter.shouldIncludeSearchResult(
+                    dto = dto,
+                    forcedType = forcedType,
+                    includeAdult = includeAdult,
+                    isTrendingFeed = false
+                )
+            }
+            .mapNotNull { it.toSearchResult(forcedType, includeAdult = includeAdult) }
             .distinctBy { it.mediaType to it.id }
         return PagedSearchResult(
             page = response.page,
@@ -171,8 +210,9 @@ class RealTmdbRepository(
     }
 
     override suspend fun getPersonDetail(id: Int): PersonDetail {
-        val language = settingsProvider().resolvedLanguage
-        return api.getPersonDetail(id, language = language).toPersonDetail()
+        val settings = settingsProvider()
+        return api.getPersonDetail(id, language = settings.resolvedLanguage)
+            .toPersonDetail(includeAdult = settings.includeAdult)
     }
 
     override suspend fun getUserLists(): List<UserList> {
@@ -506,7 +546,10 @@ class RealTmdbRepository(
 
     // --- DTO → Domain Model Mappers ---
 
-    private fun TmdbSearchResultDto.toSearchResult(forcedType: MediaType?): SearchResultItem? {
+    private fun TmdbSearchResultDto.toSearchResult(
+        forcedType: MediaType?,
+        includeAdult: Boolean = true
+    ): SearchResultItem? {
         val resolvedType = forcedType ?: when (mediaType) {
             "movie" -> MediaType.MOVIE
             "tv" -> MediaType.TV
@@ -531,6 +574,7 @@ class RealTmdbRepository(
             MediaType.PERSON -> {
                 val dept = knownForDepartment?.takeIf { it.isNotBlank() } ?: "Person"
                 val credits = knownFor
+                    .filter { includeAdult || !it.adult }
                     .mapNotNull { it.title ?: it.name }
                     .take(2)
                     .joinToString(", ")
@@ -830,7 +874,7 @@ class RealTmdbRepository(
         )
     }
 
-    private fun TmdbPersonDetailDto.toPersonDetail(): PersonDetail {
+    private fun TmdbPersonDetailDto.toPersonDetail(includeAdult: Boolean): PersonDetail {
         data class ScoredCredit(
             val voteCount: Int,
             val popularity: Double,
@@ -838,7 +882,9 @@ class RealTmdbRepository(
             val credit: CreditItem
         )
 
-        val castScored = combinedCredits?.cast.orEmpty().mapNotNull { credit ->
+        val castScored = combinedCredits?.cast.orEmpty()
+            .filter { includeAdult || !it.adult }
+            .mapNotNull { credit ->
             val type = when (credit.mediaType) {
                 "movie" -> MediaType.MOVIE
                 "tv" -> MediaType.TV
@@ -864,7 +910,9 @@ class RealTmdbRepository(
             )
         }
 
-        val crewScored = combinedCredits?.crew.orEmpty().mapNotNull { credit ->
+        val crewScored = combinedCredits?.crew.orEmpty()
+            .filter { includeAdult || !it.adult }
+            .mapNotNull { credit ->
             val type = when (credit.mediaType) {
                 "movie" -> MediaType.MOVIE
                 "tv" -> MediaType.TV
@@ -975,5 +1023,51 @@ class RealTmdbRepository(
             hours > 0 -> "${hours}h"
             else -> "${mins}m"
         }
+    }
+
+    companion object {
+        private const val MIN_TRENDING_PAGE_ITEMS = 10
+    }
+}
+
+/**
+ * Client-side adult & trending-people quality filter.
+ *
+ * TMDB's `/3/trending/{mediaType}/week` endpoints do not accept `include_adult`, and
+ * `/3/trending/person/week` frequently includes adult-industry profiles (some flagged `adult: true`,
+ * others with empty or very low-vote `known_for` credits). When `includeAdult` is false:
+ * - Drops any result with `adult == true` or any person whose `known_for` contains an `adult == true` title.
+ * - On the Trending People feed only (never on explicit searches), requires at least one non-adult
+ *   `known_for` credit with at least [MIN_TRENDING_PERSON_KNOWN_FOR_VOTES] TMDB votes.
+ */
+internal object TmdbContentFilter {
+    const val MIN_TRENDING_PERSON_KNOWN_FOR_VOTES = 50
+
+    fun shouldIncludeSearchResult(
+        dto: TmdbSearchResultDto,
+        forcedType: MediaType?,
+        includeAdult: Boolean,
+        isTrendingFeed: Boolean
+    ): Boolean {
+        if (includeAdult) return true
+        if (dto.adult) return false
+
+        val resolvedType = forcedType ?: when (dto.mediaType) {
+            "movie" -> MediaType.MOVIE
+            "tv" -> MediaType.TV
+            "person" -> MediaType.PERSON
+            else -> null
+        }
+
+        if (resolvedType == MediaType.PERSON) {
+            if (dto.knownFor.any { it.adult }) return false
+            if (isTrendingFeed) {
+                val hasMainstreamCredit = dto.knownFor.any {
+                    !it.adult && it.voteCount >= MIN_TRENDING_PERSON_KNOWN_FOR_VOTES
+                }
+                if (!hasMainstreamCredit) return false
+            }
+        }
+        return true
     }
 }

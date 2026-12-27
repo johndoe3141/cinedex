@@ -26,6 +26,7 @@ data class TmdbPagedResponseDto<T>(
 @Serializable
 data class TmdbSearchResultDto(
     val id: Int,
+    val adult: Boolean = false,
     @SerialName("media_type") val mediaType: String? = null,
     val title: String? = null,
     val name: String? = null,
@@ -41,8 +42,10 @@ data class TmdbSearchResultDto(
 
 @Serializable
 data class TmdbKnownForDto(
+    val adult: Boolean = false,
     val title: String? = null,
-    val name: String? = null
+    val name: String? = null,
+    @SerialName("vote_count") val voteCount: Int = 0
 )
 
 @Serializable
@@ -246,6 +249,7 @@ data class TmdbCombinedCreditsDto(
 @Serializable
 data class TmdbPersonCreditDto(
     val id: Int,
+    val adult: Boolean = false,
     @SerialName("media_type") val mediaType: String? = null,
     val title: String? = null,
     val name: String? = null,
