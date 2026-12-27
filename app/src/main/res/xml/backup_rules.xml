@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android Auto Backup rules (Android 11 and below).
+    Excludes cinedex_secure_auth.xml because its Android Keystore encryption key
+    is device-bound and cannot be decrypted after restoring to a different device.
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="cinedex_secure_auth.xml" />
+</full-backup-content>

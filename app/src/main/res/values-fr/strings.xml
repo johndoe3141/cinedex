@@ -1,0 +1,113 @@
+<resources>
+    <string name="app_name">CineDex</string>
+    <string name="tmdb_attribution_notice">Ce produit utilise l\'API TMDB mais n\'est ni approuvé ni certifié par TMDB.</string>
+    <string name="justwatch_attribution_notice">Les données de disponibilité en streaming sont fournies par JustWatch via TMDB.</string>
+    <string name="cinedex_about_description">Un client Android indépendant pour explorer les films, séries, distributions et équipes, et gérer vos listes personnelles TMDB.</string>
+
+    <!-- Bottom navigation tabs -->
+    <string name="tab_search">Rechercher</string>
+    <string name="tab_lists">Mes listes</string>
+    <string name="tab_settings">Paramètres</string>
+
+    <!-- Common actions -->
+    <string name="action_back">Retour</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_close">Fermer</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_edit">Modifier</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_sign_in">Se connecter</string>
+    <string name="action_sign_in_tmdb">Se connecter avec TMDB</string>
+    <string name="action_sign_out">Se déconnecter</string>
+    <string name="action_see_more">Voir plus…</string>
+    <string name="action_see_less">Voir moins</string>
+
+    <!-- Search screen -->
+    <string name="search_placeholder">Rechercher films, séries, acteurs…</string>
+    <string name="search_clear">Effacer la recherche</string>
+    <string name="search_trending_header">Tendances de la semaine</string>
+    <string name="search_results_header">Résultats de recherche</string>
+    <string name="search_empty_title">Aucun résultat</string>
+    <string name="search_empty_subtitle">Essayez un autre titre, un autre nom ou un autre filtre.</string>
+    <string name="search_error_title">Impossible de charger les résultats</string>
+    <string name="filter_all">Tout</string>
+    <string name="filter_movies">Films</string>
+    <string name="filter_tv_shows">Séries</string>
+    <string name="filter_people">Personnes</string>
+
+    <!-- Title, Season, Episode & Person details -->
+    <string name="section_overview">Synopsis</string>
+    <string name="section_description">Description</string>
+    <string name="section_biography">Biographie</string>
+    <string name="section_top_cast">Distribution principale</string>
+    <string name="section_key_crew">Équipe principale</string>
+    <string name="section_known_for">Connu pour</string>
+    <string name="section_where_to_watch">Où regarder</string>
+    <string name="where_to_watch_region">Où regarder (%1$s)</string>
+    <string name="where_to_watch_empty">Aucune option de streaming, de location ou d\'achat n\'est disponible pour votre région (modifiable dans les Paramètres).</string>
+    <string name="where_to_watch_stream">Streaming</string>
+    <string name="where_to_watch_rent">Louer</string>
+    <string name="where_to_watch_buy">Acheter</string>
+    <string name="powered_by">Fourni par</string>
+    <string name="view_options">Voir les options</string>
+    <string name="action_watchlist">À voir</string>
+    <string name="action_in_watchlist">Dans À voir</string>
+    <string name="action_rate">Noter</string>
+    <string name="action_rated_score">Noté %1$s</string>
+    <string name="action_rate_episode">Noter l\'épisode</string>
+    <string name="action_your_rating">Votre note : %1$s / 10</string>
+    <string name="action_add_to_custom_list">Ajouter à une liste</string>
+    <string name="action_full_cast_crew">Distribution et équipe (%1$d)</string>
+    <string name="action_see_all_credits">Voir toute la filmographie (%1$d)</string>
+    <string name="seasons_header">Saisons (%1$d)</string>
+    <string name="episodes_header">Épisodes (%1$d)</string>
+    <string name="episode_details_link">Détails de l\'épisode</string>
+    <string name="label_known_for">Connu pour : %1$s</string>
+    <string name="label_born">Naissance : %1$s</string>
+    <string name="label_died">Décès : %1$s</string>
+
+    <!-- Lists & Watchlist -->
+    <string name="lists_screen_title">Mes listes TMDB</string>
+    <string name="lists_tab_custom">Listes (%1$d)</string>
+    <string name="lists_tab_watchlist">À voir (%1$d)</string>
+    <string name="lists_new_button">Nouvelle liste</string>
+    <string name="lists_sign_in_title">Connexion à TMDB</string>
+    <string name="lists_sign_in_body">Connectez votre compte TMDB pour gérer votre liste À voir, noter des titres et épisodes et organiser vos listes. Vous approuverez l\'accès sur themoviedb.org ; CineDex ne voit jamais votre mot de passe.</string>
+    <string name="lists_connecting">Connexion à TMDB…</string>
+    <string name="lists_complete_sign_in">Déjà approuvé ? Finaliser la connexion</string>
+    <string name="lists_signed_in_as">Connecté en tant que @%1$s</string>
+    <string name="lists_account_connected">Compte TMDB connecté</string>
+    <string name="lists_empty_custom_title">Aucune liste pour le moment</string>
+    <string name="lists_empty_custom_body">Appuyez sur \"+ Nouvelle liste\" ci-dessous pour créer votre première liste TMDB.</string>
+    <string name="lists_empty_watchlist_title">Votre liste À voir est vide</string>
+    <string name="lists_empty_watchlist_body">Appuyez sur le bouton \"À voir\" d\'un film ou d\'une série pour garder une trace de ce que vous voulez regarder.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_section_account">Compte TMDB</string>
+    <string name="settings_section_appearance">Apparence</string>
+    <string name="settings_section_content">Contenu et découverte</string>
+    <string name="settings_section_storage">Stockage</string>
+    <string name="settings_section_about">À propos et licences</string>
+    <string name="settings_signed_in_v4">Connecté via TMDB v4</string>
+    <string name="settings_not_signed_in">Non connecté</string>
+    <string name="settings_connect_subtitle">Connectez TMDB pour voir vos listes</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_region">Région</string>
+    <string name="settings_include_adult">Inclure le contenu adulte</string>
+    <string name="settings_include_adult_subtitle">Inclure les titres pour adultes dans les résultats TMDB</string>
+    <string name="settings_clear_cache">Vider le cache d\'images</string>
+    <string name="settings_clear_cache_subtitle">Libérer l\'espace utilisé par les affiches et photos</string>
+    <string name="settings_cache_cleared">Cache d\'images vidé</string>
+    <string name="settings_select_language">Choisir la langue</string>
+    <string name="settings_select_region">Choisir la région</string>
+    <string name="settings_search_languages">Rechercher parmi plus de 100 langues…</string>
+    <string name="settings_search_countries">Rechercher un pays…</string>
+    <string name="theme_system">Système</string>
+    <string name="theme_system_desc">Suivre automatiquement le thème Android</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_light_desc">Toujours utiliser le thème clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_dark_desc">Toujours utiliser le thème sombre</string>
+</resources>

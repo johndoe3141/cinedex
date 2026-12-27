@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineDex — Android Client for TMDB</title>
+  <link rel="icon" type="image/svg+xml" href="assets/cinedex-svg.svg" />
+  <style>
+    :root {
+      --bg: #f8f8fa;
+      --surface: #ffffff;
+      --text: #141417;
+      --muted: #5a5a66;
+      --accent: #e52d27;
+      --accent-hover: #c9221d;
+      --border: #e4e4ea;
+      --navy: #0d253f;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111114;
+        --surface: #1b1b20;
+        --text: #f3f3f6;
+        --muted: #a8a8b5;
+        --accent: #e52d27;
+        --accent-hover: #ff4742;
+        --border: #2c2c35;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem 3rem;
+      flex: 1;
+      text-align: center;
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #141417;
+      padding: 1rem 1.75rem;
+      border-radius: 16px;
+      margin-bottom: 1.5rem;
+      border: 1px solid #2c2c35;
+    }
+    .brand-badge img {
+      height: 44px;
+      width: auto;
+      display: block;
+    }
+    h1 {
+      font-size: 1.9rem;
+      margin: 0 0 0.75rem;
+      letter-spacing: -0.02em;
+    }
+    .lead {
+      font-size: 1.08rem;
+      color: var(--muted);
+      margin: 0 auto 2rem;
+      max-width: 560px;
+    }
+    .actions {
+      display: flex;
+      gap: 0.9rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 2.75rem;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 1.35rem;
+      border-radius: 10px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+    .highlights {
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem 1.75rem;
+    }
+    .highlights h2 {
+      font-size: 1.1rem;
+      margin: 0 0 0.75rem;
+    }
+    .highlights ul {
+      margin: 0;
+      padding-left: 1.25rem;
+      color: var(--muted);
+    }
+    .highlights li { margin-bottom: 0.45rem; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .tmdb-attribution {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 0.5rem;
+    }
+    .tmdb-pill {
+      background: var(--navy);
+      padding: 0.4rem 0.65rem;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .tmdb-pill img {
+      height: 28px;
+      width: auto;
+      display: block;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand-badge">
+      <img src="assets/cinedex-wordmark-svg.svg" alt="CineDex" />
+    </div>
+    <h1>Explore Movies, TV Shows &amp; People</h1>
+    <p class="lead">
+      CineDex is an independent, ad-free, open-source Android client for The Movie Database (TMDB),
+      built with Kotlin and Jetpack Compose.
+    </p>
+    <div class="actions">
+      <a class="btn btn-primary" href="privacy-policy.html">Privacy Policy</a>
+      <a class="btn btn-secondary" href="https://github.com/johndoe3141/cinedex">View on GitHub</a>
+    </div>
+    <section class="highlights">
+      <h2>Key Features</h2>
+      <ul>
+        <li>Search movies, TV shows, and cast/crew with full credits, seasons, episodes, and biographies.</li>
+        <li>Check regional streaming, rental, and purchase availability powered by JustWatch via TMDB.</li>
+        <li>Sign in with your TMDB account to manage custom lists, your Watchlist, and ratings.</li>
+        <li>Material 3 Light &amp; Dark themes, 8 UI languages, and zero analytics or ad trackers.</li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <div class="tmdb-attribution">
+      <a class="tmdb-pill" href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">
+        <img src="assets/tmdb_blue_square_2.svg" alt="The Movie Database (TMDB)" />
+      </a>
+      <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+    </div>
+    <div>
+      <a href="privacy-policy.html">Privacy Policy</a> &middot;
+      <a href="https://github.com/johndoe3141/cinedex">Source Code (MIT)</a>
+    </div>
+  </footer>
+</body>
+</html>

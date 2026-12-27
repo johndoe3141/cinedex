@@ -1,0 +1,4 @@
+<resources>
+    <!-- Pure Compose apps only need a minimal platform window theme; Material 3 styling lives in Theme.kt -->
+    <style name="Theme.CineDex" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

@@ -1,0 +1,113 @@
+<resources>
+    <string name="app_name">CineDex</string>
+    <string name="tmdb_attribution_notice">이 제품은 TMDB API를 사용하지만 TMDB의 보증이나 인증을 받지 않았습니다.</string>
+    <string name="justwatch_attribution_notice">스트리밍 제공 정보는 TMDB를 통해 JustWatch에서 제공됩니다.</string>
+    <string name="cinedex_about_description">영화, TV 프로그램, 출연진 및 제작진을 탐색하고 개인 TMDB 목록을 관리할 수 있는 독립 Android 클라이언트입니다.</string>
+
+    <!-- Bottom navigation tabs -->
+    <string name="tab_search">검색</string>
+    <string name="tab_lists">내 목록</string>
+    <string name="tab_settings">설정</string>
+
+    <!-- Common actions -->
+    <string name="action_back">뒤로</string>
+    <string name="action_retry">다시 시도</string>
+    <string name="action_cancel">취소</string>
+    <string name="action_close">닫기</string>
+    <string name="action_save">저장</string>
+    <string name="action_edit">편집</string>
+    <string name="action_delete">삭제</string>
+    <string name="action_sign_in">로그인</string>
+    <string name="action_sign_in_tmdb">TMDB로 로그인</string>
+    <string name="action_sign_out">로그아웃</string>
+    <string name="action_see_more">더 보기…</string>
+    <string name="action_see_less">접기</string>
+
+    <!-- Search screen -->
+    <string name="search_placeholder">영화, TV 프로그램, 출연진 및 제작진 검색…</string>
+    <string name="search_clear">검색어 지우기</string>
+    <string name="search_trending_header">이번 주 인기 콘텐츠</string>
+    <string name="search_results_header">검색 결과</string>
+    <string name="search_empty_title">검색 결과가 없습니다</string>
+    <string name="search_empty_subtitle">다른 제목, 인물 이름 또는 필터를 시도해 보세요.</string>
+    <string name="search_error_title">결과를 불러올 수 없습니다</string>
+    <string name="filter_all">전체</string>
+    <string name="filter_movies">영화</string>
+    <string name="filter_tv_shows">TV 프로그램</string>
+    <string name="filter_people">인물</string>
+
+    <!-- Title, Season, Episode & Person details -->
+    <string name="section_overview">줄거리</string>
+    <string name="section_description">설명</string>
+    <string name="section_biography">약력</string>
+    <string name="section_top_cast">주요 출연진</string>
+    <string name="section_key_crew">주요 제작진</string>
+    <string name="section_known_for">대표작</string>
+    <string name="section_where_to_watch">시청 가능한 곳</string>
+    <string name="where_to_watch_region">시청 가능한 곳 (%1$s)</string>
+    <string name="where_to_watch_empty">선택한 지역에 등록된 스트리밍, 대여 또는 구매 옵션이 없습니다(설정에서 지역 변경 가능).</string>
+    <string name="where_to_watch_stream">스트리밍</string>
+    <string name="where_to_watch_rent">대여</string>
+    <string name="where_to_watch_buy">구매</string>
+    <string name="powered_by">제공</string>
+    <string name="view_options">옵션 보기</string>
+    <string name="action_watchlist">관심 목록</string>
+    <string name="action_in_watchlist">관심 목록에 있음</string>
+    <string name="action_rate">평점</string>
+    <string name="action_rated_score">평점 %1$s</string>
+    <string name="action_rate_episode">에피소드 평가</string>
+    <string name="action_your_rating">내 평점: %1$s / 10</string>
+    <string name="action_add_to_custom_list">사용자 지정 목록에 추가</string>
+    <string name="action_full_cast_crew">전체 출연진 및 제작진 (%1$d)</string>
+    <string name="action_see_all_credits">전체 필모그래피 보기 (%1$d)</string>
+    <string name="seasons_header">시즌 (%1$d)</string>
+    <string name="episodes_header">에피소드 (%1$d)</string>
+    <string name="episode_details_link">에피소드 상세</string>
+    <string name="label_known_for">주요 분야: %1$s</string>
+    <string name="label_born">출생: %1$s</string>
+    <string name="label_died">사망: %1$s</string>
+
+    <!-- Lists & Watchlist -->
+    <string name="lists_screen_title">내 TMDB 목록</string>
+    <string name="lists_tab_custom">내 목록 (%1$d)</string>
+    <string name="lists_tab_watchlist">관심 목록 (%1$d)</string>
+    <string name="lists_new_button">새 목록</string>
+    <string name="lists_sign_in_title">TMDB 로그인</string>
+    <string name="lists_sign_in_body">TMDB 계정을 연결하여 관심 목록을 관리하고, 작품과 에피소드에 평점을 남기고, 나만의 목록을 정리하세요. 인증은 themoviedb.org에서 진행되며 CineDex는 비밀번호를 저장하지 않습니다.</string>
+    <string name="lists_connecting">TMDB에 연결 중…</string>
+    <string name="lists_complete_sign_in">이미 승인하셨나요? 로그인 완료</string>
+    <string name="lists_signed_in_as">@%1$s 계정으로 로그인됨</string>
+    <string name="lists_account_connected">TMDB 계정 연결됨</string>
+    <string name="lists_empty_custom_title">아직 만든 목록이 없습니다</string>
+    <string name="lists_empty_custom_body">아래의 \"+ 새 목록\"을 눌러 첫 번째 TMDB 목록을 만들어 보세요.</string>
+    <string name="lists_empty_watchlist_title">관심 목록이 비어 있습니다</string>
+    <string name="lists_empty_watchlist_body">영화나 TV 프로그램에서 \"관심 목록\" 버튼을 눌러 보고 싶은 작품을 저장하세요.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">설정</string>
+    <string name="settings_section_account">TMDB 계정</string>
+    <string name="settings_section_appearance">화면 테마</string>
+    <string name="settings_section_content">콘텐츠 및 탐색</string>
+    <string name="settings_section_storage">저장 공간</string>
+    <string name="settings_section_about">정보 및 라이선스</string>
+    <string name="settings_signed_in_v4">TMDB v4로 로그인됨</string>
+    <string name="settings_not_signed_in">로그인되지 않음</string>
+    <string name="settings_connect_subtitle">TMDB 계정을 연결해 목록 보기</string>
+    <string name="settings_language">언어</string>
+    <string name="settings_region">지역</string>
+    <string name="settings_include_adult">성인 콘텐츠 포함</string>
+    <string name="settings_include_adult_subtitle">TMDB 검색 결과에 성인 작품 포함</string>
+    <string name="settings_clear_cache">이미지 캐시 지우기</string>
+    <string name="settings_clear_cache_subtitle">캐시된 포스터 및 인물 사진 공간 확보</string>
+    <string name="settings_cache_cleared">이미지 캐시를 지웠습니다</string>
+    <string name="settings_select_language">언어 선택</string>
+    <string name="settings_select_region">지역 선택</string>
+    <string name="settings_search_languages">100개 이상의 언어 검색…</string>
+    <string name="settings_search_countries">국가 검색…</string>
+    <string name="theme_system">시스템</string>
+    <string name="theme_system_desc">Android 기기 테마를 자동으로 따름</string>
+    <string name="theme_light">라이트</string>
+    <string name="theme_light_desc">항상 밝은 테마 사용</string>
+    <string name="theme_dark">다크</string>
+    <string name="theme_dark_desc">항상 어두운 테마 사용</string>
+</resources>

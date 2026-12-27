@@ -1,0 +1,113 @@
+<resources>
+    <string name="app_name">CineDex</string>
+    <string name="tmdb_attribution_notice">この製品はTMDB APIを使用していますが、TMDBの承認または認定を受けたものではありません。</string>
+    <string name="justwatch_attribution_notice">配信状況データはTMDB経由でJustWatchより提供されています。</string>
+    <string name="cinedex_about_description">映画、ドラマ、キャスト・スタッフを検索し、TMDBのマイリストを管理できる独立系Androidクライアントです。</string>
+
+    <!-- Bottom navigation tabs -->
+    <string name="tab_search">検索</string>
+    <string name="tab_lists">マイリスト</string>
+    <string name="tab_settings">設定</string>
+
+    <!-- Common actions -->
+    <string name="action_back">戻る</string>
+    <string name="action_retry">再試行</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_close">閉じる</string>
+    <string name="action_save">保存</string>
+    <string name="action_edit">編集</string>
+    <string name="action_delete">削除</string>
+    <string name="action_sign_in">サインイン</string>
+    <string name="action_sign_in_tmdb">TMDBでサインイン</string>
+    <string name="action_sign_out">サインアウト</string>
+    <string name="action_see_more">もっと見る…</string>
+    <string name="action_see_less">折りたたむ</string>
+
+    <!-- Search screen -->
+    <string name="search_placeholder">映画、ドラマ、キャスト・スタッフを検索…</string>
+    <string name="search_clear">検索をクリア</string>
+    <string name="search_trending_header">今週のトレンド</string>
+    <string name="search_results_header">検索結果</string>
+    <string name="search_empty_title">結果が見つかりません</string>
+    <string name="search_empty_subtitle">別のタイトル、人物名、またはフィルターをお試しください。</string>
+    <string name="search_error_title">結果を読み込めませんでした</string>
+    <string name="filter_all">すべて</string>
+    <string name="filter_movies">映画</string>
+    <string name="filter_tv_shows">テレビ番組</string>
+    <string name="filter_people">人物</string>
+
+    <!-- Title, Season, Episode & Person details -->
+    <string name="section_overview">あらすじ</string>
+    <string name="section_description">説明</string>
+    <string name="section_biography">経歴</string>
+    <string name="section_top_cast">主なキャスト</string>
+    <string name="section_key_crew">主なスタッフ</string>
+    <string name="section_known_for">代表作</string>
+    <string name="section_where_to_watch">視聴方法</string>
+    <string name="where_to_watch_region">視聴方法 (%1$s)</string>
+    <string name="where_to_watch_empty">選択中の地域では配信・レンタル・購入情報がありません（地域は設定から変更できます）。</string>
+    <string name="where_to_watch_stream">見放題</string>
+    <string name="where_to_watch_rent">レンタル</string>
+    <string name="where_to_watch_buy">購入</string>
+    <string name="powered_by">データ提供</string>
+    <string name="view_options">詳細を見る</string>
+    <string name="action_watchlist">ウォッチリスト</string>
+    <string name="action_in_watchlist">追加済み</string>
+    <string name="action_rate">評価</string>
+    <string name="action_rated_score">評価 %1$s</string>
+    <string name="action_rate_episode">エピソードを評価</string>
+    <string name="action_your_rating">あなたの評価: %1$s / 10</string>
+    <string name="action_add_to_custom_list">カスタムリストに追加</string>
+    <string name="action_full_cast_crew">すべてのキャスト・スタッフ (%1$d)</string>
+    <string name="action_see_all_credits">すべての出演・参加作品 (%1$d)</string>
+    <string name="seasons_header">シーズン (%1$d)</string>
+    <string name="episodes_header">エピソード (%1$d)</string>
+    <string name="episode_details_link">エピソード詳細</string>
+    <string name="label_known_for">主な担当: %1$s</string>
+    <string name="label_born">生年月日: %1$s</string>
+    <string name="label_died">没年月日: %1$s</string>
+
+    <!-- Lists & Watchlist -->
+    <string name="lists_screen_title">TMDBマイリスト</string>
+    <string name="lists_tab_custom">リスト (%1$d)</string>
+    <string name="lists_tab_watchlist">ウォッチリスト (%1$d)</string>
+    <string name="lists_new_button">新規リスト</string>
+    <string name="lists_sign_in_title">TMDBにサインイン</string>
+    <string name="lists_sign_in_body">TMDBアカウントを連携すると、ウォッチリストの管理、作品やエピソードの評価、カスタムリストの整理ができます。認証はthemoviedb.org上で行われ、CineDexがパスワードを知ることはありません。</string>
+    <string name="lists_connecting">TMDBに接続中…</string>
+    <string name="lists_complete_sign_in">承認済みですか？サインインを完了</string>
+    <string name="lists_signed_in_as">@%1$s としてサインイン中</string>
+    <string name="lists_account_connected">TMDBアカウント連携済み</string>
+    <string name="lists_empty_custom_title">カスタムリストはまだありません</string>
+    <string name="lists_empty_custom_body">下の「+ 新規リスト」から最初のTMDBリストを作成できます。</string>
+    <string name="lists_empty_watchlist_title">ウォッチリストは空です</string>
+    <string name="lists_empty_watchlist_body">映画やドラマの「ウォッチリスト」ボタンを押して、観たい作品を保存しましょう。</string>
+
+    <!-- Settings -->
+    <string name="settings_title">設定</string>
+    <string name="settings_section_account">TMDBアカウント</string>
+    <string name="settings_section_appearance">外観</string>
+    <string name="settings_section_content">コンテンツと検索</string>
+    <string name="settings_section_storage">ストレージ</string>
+    <string name="settings_section_about">アプリ情報とライセンス</string>
+    <string name="settings_signed_in_v4">TMDB v4でサインイン済み</string>
+    <string name="settings_not_signed_in">サインアウト中</string>
+    <string name="settings_connect_subtitle">TMDBを連携してリストを表示</string>
+    <string name="settings_language">言語</string>
+    <string name="settings_region">地域</string>
+    <string name="settings_include_adult">成人向けコンテンツを含める</string>
+    <string name="settings_include_adult_subtitle">TMDB検索結果に成人向け作品を表示する</string>
+    <string name="settings_clear_cache">画像キャッシュを削除</string>
+    <string name="settings_clear_cache_subtitle">ポスターや人物画像のキャッシュ容量を解放</string>
+    <string name="settings_cache_cleared">画像キャッシュを削除しました</string>
+    <string name="settings_select_language">言語を選択</string>
+    <string name="settings_select_region">地域を選択</string>
+    <string name="settings_search_languages">100以上の言語を検索…</string>
+    <string name="settings_search_countries">国・地域を検索…</string>
+    <string name="theme_system">システム</string>
+    <string name="theme_system_desc">Android端末のテーマに自動で合わせる</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_light_desc">常にライトテーマを使用する</string>
+    <string name="theme_dark">ダーク</string>
+    <string name="theme_dark_desc">常にダークテーマを使用する</string>
+</resources>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — CineDex</title>
+  <link rel="icon" type="image/svg+xml" href="assets/cinedex-svg.svg" />
+  <style>
+    :root {
+      --bg: #f8f8fa;
+      --surface: #ffffff;
+      --text: #141417;
+      --muted: #5a5a66;
+      --accent: #e52d27;
+      --border: #e4e4ea;
+      --navy: #0d253f;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111114;
+        --surface: #1b1b20;
+        --text: #f3f3f6;
+        --muted: #a8a8b5;
+        --accent: #ff544f;
+        --border: #2c2c35;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 1rem 1.5rem;
+    }
+    .header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      background: #141417;
+      padding: 0.45rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid #2c2c35;
+    }
+    .brand-link img {
+      height: 26px;
+      width: auto;
+      display: block;
+    }
+    .nav-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .nav-link:hover { text-decoration: underline; }
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+    h1 {
+      font-size: 2rem;
+      margin: 0 0 0.35rem;
+      letter-spacing: -0.02em;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin: 0 0 1.75rem;
+    }
+    .summary-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid #e52d27;
+      border-radius: 10px;
+      padding: 1.15rem 1.35rem;
+      margin-bottom: 2rem;
+    }
+    .summary-box strong { display: block; margin-bottom: 0.35rem; }
+    h2 {
+      font-size: 1.25rem;
+      margin: 2rem 0 0.65rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+    p, li { color: var(--text); }
+    ul { padding-left: 1.35rem; }
+    li { margin-bottom: 0.45rem; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.1rem 0.35rem;
+      border-radius: 5px;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .tmdb-attribution {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .tmdb-pill {
+      background: var(--navy);
+      padding: 0.4rem 0.65rem;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .tmdb-pill img {
+      height: 26px;
+      width: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a class="brand-link" href="./" aria-label="CineDex Home">
+        <img src="assets/cinedex-wordmark-svg.svg" alt="CineDex" />
+      </a>
+      <a class="nav-link" href="https://github.com/johndoe3141/cinedex">GitHub Repository</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>Privacy Policy</h1>
+    <p class="meta">
+      App: <strong>CineDex</strong> (<code>io.github.johndoe3141.cinedex</code>) &middot;
+      Effective Date: December 27, 2026
+    </p>
+
+    <div class="summary-box">
+      <strong>Short version</strong>
+      CineDex does not collect, store, sell, or share your personal data. There are no ads,
+      no analytics SDKs, and no third-party tracking libraries in this app.
+    </div>
+
+    <h2>1. Information We Do Not Collect</h2>
+    <p>
+      The developer of CineDex does not collect any personal information from you. CineDex does not
+      collect your name, email address, location, contacts, advertising ID, device identifiers,
+      usage analytics, or crash telemetry.
+    </p>
+
+    <h2>2. Data Stored Locally on Your Device</h2>
+    <p>To function properly, CineDex stores a small amount of data strictly on your device:</p>
+    <ul>
+      <li>
+        <strong>App Preferences:</strong> Your chosen theme (Light, Dark, or System), content language,
+        region, and adult-content filter setting are saved locally using Android <code>SharedPreferences</code>.
+      </li>
+      <li>
+        <strong>Optional TMDB Sign-In Credentials:</strong> If you choose to sign in to your
+        The Movie Database (TMDB) account, authentication happens through TMDB's official web approval
+        page in Chrome Custom Tabs. CineDex <strong>never sees or stores your TMDB password</strong>.
+        The resulting TMDB access token and session ID are encrypted on your device using
+        <strong>Android Keystore (AES-256-GCM)</strong> and are explicitly excluded from Android
+        cloud and device-to-device backups.
+      </li>
+      <li>
+        <strong>Temporary Image Cache:</strong> Movie posters, backdrops, and profile images are
+        cached temporarily on your device for performance. You can clear this cache at any time from
+        <strong>Settings &rarr; Clear Image Cache</strong>.
+      </li>
+    </ul>
+
+    <h2>3. Third-Party Services &amp; Network Requests</h2>
+    <p>When you browse or manage lists in CineDex, your device makes standard HTTPS requests to external services:</p>
+    <ul>
+      <li>
+        <strong>The Movie Database (TMDB):</strong> Search queries, movie/TV/person lookups, and
+        optional account actions (Watchlist, custom lists, and ratings) are sent to TMDB's API.
+        Public release builds may route these API requests through a stateless edge reverse proxy
+        (operated on Cloudflare Workers) solely to keep the application's TMDB API credential off
+        the device and enforce abuse rate limits. This proxy does not log, store, or retain personal
+        user data or TMDB account tokens. Your use of TMDB services is governed by the
+        <a href="https://www.themoviedb.org/privacy-policy" target="_blank" rel="noopener noreferrer">TMDB Privacy Policy</a>.
+      </li>
+      <li>
+        <strong>JustWatch:</strong> Regional streaming availability data is provided by JustWatch via TMDB.
+        If you tap a <em>View options</em> link in the <em>Where to Watch</em> section, your browser opens
+        the corresponding JustWatch/TMDB web page, which is subject to the
+        <a href="https://www.justwatch.com/us/privacy-policy" target="_blank" rel="noopener noreferrer">JustWatch Privacy Policy</a>.
+      </li>
+    </ul>
+
+    <h2>4. Your Control &amp; Data Deletion</h2>
+    <p>You remain in full control of your data at all times:</p>
+    <ul>
+      <li>
+        <strong>Sign Out / Revoke Access:</strong> Tapping <strong>Sign Out</strong> in
+        <strong>Settings &rarr; TMDB Account</strong> revokes your TMDB v4 access token on TMDB's
+        servers and deletes all locally stored encrypted tokens. You can also revoke CineDex at any
+        time from your TMDB account settings on
+        <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">themoviedb.org</a>.
+      </li>
+      <li>
+        <strong>Delete Local Data:</strong> Clearing app storage in Android settings or uninstalling
+        CineDex permanently removes all locally stored preferences, caches, and encrypted tokens.
+      </li>
+    </ul>
+
+    <h2>5. Children's Privacy</h2>
+    <p>
+      CineDex does not knowingly collect any personal information from children under 13 (or the
+      applicable minimum age in your jurisdiction). Adult search results are disabled by default
+      and can only be enabled manually in Settings.
+    </p>
+
+    <h2>6. Changes to This Privacy Policy</h2>
+    <p>
+      If this Privacy Policy changes in the future, the updated version will be published at this
+      URL with a new effective date.
+    </p>
+
+    <h2>7. Contact</h2>
+    <p>
+      If you have questions about this Privacy Policy or CineDex's privacy practices, please open an
+      issue on the project's GitHub repository:
+      <a href="https://github.com/johndoe3141/cinedex/issues" target="_blank" rel="noopener noreferrer">
+        github.com/johndoe3141/cinedex/issues
+      </a>.
+    </p>
+  </main>
+
+  <footer>
+    <div class="tmdb-attribution">
+      <a class="tmdb-pill" href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">
+        <img src="assets/tmdb_blue_square_2.svg" alt="The Movie Database (TMDB)" />
+      </a>
+      <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+    </div>
+  </footer>
+</body>
+</html>

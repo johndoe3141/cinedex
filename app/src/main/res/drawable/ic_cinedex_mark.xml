@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Standalone CineDex clapperboard sphere mark converted verbatim from docs/assets/cinedex-svg.svg
+    for use in the TopAppBar wordmark lockup and About header.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <group>
+        <clip-path android:pathData="M12,60 a48,48 0 1,0 96,0 a48,48 0 1,0 -96,0 Z" />
+        <path
+            android:fillColor="#E52D27"
+            android:pathData="M12,12 h96 v48 h-96 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M12,60 h96 v48 h-96 Z" />
+        <path
+            android:pathData="M28,45 A36,36 0 0,1 54,24"
+            android:strokeWidth="4"
+            android:strokeColor="#FFFFFF"
+            android:strokeAlpha="0.35"
+            android:strokeLineCap="round" />
+    </group>
+
+    <path
+        android:pathData="M12,60 L108,60"
+        android:strokeWidth="6"
+        android:strokeColor="#E52D27" />
+    <path
+        android:pathData="M12,60 a48,48 0 1,0 96,0 a48,48 0 1,0 -96,0 Z"
+        android:strokeWidth="6"
+        android:strokeColor="#E52D27" />
+
+    <!-- Center white medallion (r = 21) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M39,60 a21,21 0 1,0 42,0 a21,21 0 1,0 -42,0 Z"
+        android:strokeWidth="6"
+        android:strokeColor="#E52D27" />
+
+    <!-- Cinema clapperboard body + slate line -->
+    <path
+        android:fillColor="#E52D27"
+        android:pathData="M50.8,57 H69.2 A1.8,1.8 0 0,1 71,58.8 V68.2 A1.8,1.8 0 0,1 69.2,70 H50.8 A1.8,1.8 0 0,1 49,68.2 V58.8 A1.8,1.8 0 0,1 50.8,57 Z" />
+    <path
+        android:pathData="M52.5,62 L67.5,62"
+        android:strokeWidth="1.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Hinged clapper top bar rotated -12 deg around (49, 56) -->
+    <group
+        android:pivotX="49"
+        android:pivotY="56"
+        android:rotation="-12">
+        <path
+            android:fillColor="#E52D27"
+            android:pathData="M50,51.5 H70 A1,1 0 0,1 71,52.5 V55 A1,1 0 0,1 70,56 H50 A1,1 0 0,1 49,55 V52.5 A1,1 0 0,1 50,51.5 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M53,51.5 L56,51.5 L54,56 L51,56 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M59.5,51.5 L62.5,51.5 L60.5,56 L57.5,56 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M66,51.5 L69,51.5 L67,56 L64,56 Z" />
+    </group>
+</vector>

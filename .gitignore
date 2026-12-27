@@ -1,0 +1,45 @@
+# Built application files
+*.apk
+*.aar
+*.ap_
+*.aab
+
+# Files for the ART/Dalvik VM
+*.dex
+
+# Java class files
+*.class
+
+# Generated files
+bin/
+gen/
+out/
+release/
+
+# Gradle & Kotlin compiler caches
+.gradle/
+.kotlin/
+build/
+app/build/
+
+# Local configuration file (SDK path & API secrets — NEVER commit this!)
+local.properties
+
+# Android Studio / IntelliJ IDEA
+.idea/
+*.iml
+captures/
+.externalNativeBuild
+.cxx/
+
+# macOS & exported logs
+.DS_Store
+*.logcat
+
+# Private publishing notes & personal Cloudflare Worker proxy
+PUBLISHING.md
+cloudflare-worker/
+
+# Release signing keystores (NEVER commit signing keys!)
+*.jks
+*.keystore
