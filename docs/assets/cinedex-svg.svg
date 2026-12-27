@@ -1,32 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
-  <defs>
-    <clipPath id="icon-circle">
-      <circle cx="60" cy="60" r="48" />
-    </clipPath>
-  </defs>
+  <circle cx="60" cy="60" r="48" fill="#FFFFFF" />
+  <path d="M 12 60 A 48 48 0 0 1 108 60 Z" fill="#E52D27" />
+  <path d="M 28 45 A 36 36 0 0 1 54 24" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.35" />
 
-  
-  <g clip-path="url(#icon-circle)">
-    <rect x="12" y="12" width="96" height="48" fill="#E52D27" />
-    <rect x="12" y="60" width="96" height="48" fill="#FFFFFF" />
-    
-    <path d="M 28 45 A 36 36 0 0 1 54 24" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.35" />
-  </g>
-
-  
   <line x1="12" y1="60" x2="108" y2="60" stroke="#E52D27" stroke-width="6" />
   <circle cx="60" cy="60" r="48" fill="none" stroke="#E52D27" stroke-width="6" />
-
-  
   <circle cx="60" cy="60" r="21" fill="#FFFFFF" stroke="#E52D27" stroke-width="6" />
 
-  
   <g>
-    
     <rect x="49" y="57" width="22" height="13" rx="1.8" fill="#E52D27" />
     <line x1="52.5" y1="62" x2="67.5" y2="62" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />
-
-    
     <g transform="rotate(-12 49 56)">
       <rect x="49" y="51.5" width="22" height="4.5" rx="1" fill="#E52D27" />
       <polygon points="53,51.5 56,51.5 54,56 51,56" fill="#FFFFFF" />
