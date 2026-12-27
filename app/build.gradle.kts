@@ -30,13 +30,13 @@ val hasReleaseKeystore = releaseStoreFilePath.isNotBlank() && rootProject.file(r
 
 android {
     namespace = "io.github.johndoe3141.cinedex"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "io.github.johndoe3141.cinedex"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 1
+        targetSdk = 36
+        versionCode = 2
         versionName = "1.0.0"
 
         // Exposes optional direct token OR Cloudflare Worker proxy URL to Kotlin code.

@@ -50,7 +50,7 @@
 | **Build & Release** | Gradle 8.10 (Version Catalog), R8 code & resource shrinking |
 
 - **Minimum Android version:** Android 8.0 (API 26)
-- **Target SDK:** Android 15 (API 35)
+- **Target SDK:** Android 16 (API 36)
 
 ---
 

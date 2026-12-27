@@ -36,9 +36,11 @@ captures/
 .DS_Store
 *.logcat
 
-# Private publishing notes & personal Cloudflare Worker proxy
+# Private publishing notes, Play Store assets & personal Cloudflare Worker proxy
 PUBLISHING.md
 cloudflare-worker/
+store-assets/
+Screenshot_*.png
 
 # Release signing keystores (NEVER commit signing keys!)
 *.jks
