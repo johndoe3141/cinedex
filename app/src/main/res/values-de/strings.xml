@@ -69,7 +69,7 @@
 
     <!-- Lists & Watchlist -->
     <string name="lists_screen_title">Meine TMDB-Listen</string>
-    <string name="lists_tab_custom">Eigene Listen (%1$d)</string>
+    <string name="lists_tab_custom">Listen (%1$d)</string>
     <string name="lists_tab_watchlist">Watchlist (%1$d)</string>
     <string name="lists_new_button">Neue Liste</string>
     <string name="lists_sign_in_title">Bei TMDB anmelden</string>
@@ -110,4 +110,50 @@
     <string name="theme_light_desc">Immer das helle Farbschema verwenden</string>
     <string name="theme_dark">Dunkel</string>
     <string name="theme_dark_desc">Immer das dunkle Farbschema verwenden</string>
+
+    <!-- Reviews & Personal Ratings -->
+    <string name="section_reviews">Rezensionen</string>
+    <string name="reviews_header_count">Rezensionen (%1$d)</string>
+    <string name="reviews_empty">Noch keine Rezensionen auf TMDB.</string>
+    <string name="reviews_screen_title">Rezensionen</string>
+    <string name="action_see_all_reviews">Alle Rezensionen ansehen (%1$d)</string>
+    <string name="action_discussions_tmdb">Diskussionen auf TMDB</string>
+    <string name="action_write_review_tmdb">Rezension schreiben</string>
+    <string name="review_rating_badge">%1$s / 10</string>
+    <string name="lists_tab_ratings">Bewertungen (%1$d)</string>
+    <string name="filter_episodes">Episoden</string>
+    <string name="lists_empty_ratings_title">Noch keine Bewertungen</string>
+    <string name="lists_empty_ratings_body">Tippe bei einem Film, einer Serie oder einer Episode auf \"Bewerten\", um deine Wertungen hier zu sehen.</string>
+
+    <!-- Favorites -->
+    <string name="action_favorite">Zu Favoriten hinzufügen</string>
+    <string name="action_remove_favorite">Aus Favoriten entfernen</string>
+    <string name="snackbar_added_favorite">Zu Favoriten hinzugefügt</string>
+    <string name="snackbar_removed_favorite">Aus Favoriten entfernt</string>
+    <string name="lists_tab_favorites">Favoriten (%1$d)</string>
+    <string name="lists_empty_favorites_title">Noch keine Favoriten</string>
+    <string name="lists_empty_favorites_body">Tippe bei einem Film oder einer Serie auf das Herzsymbol, um ihn in deinen TMDB-Favoriten zu speichern.</string>
+
+    <!-- Recommendations -->
+    <string name="section_more_like_this">Ähnliche Titel</string>
+    <string name="lists_tab_for_you">Für dich</string>
+    <string name="lists_empty_for_you_title">Noch keine Empfehlungen</string>
+    <string name="lists_empty_for_you_body">Favorisiere oder bewerte einige Filme und Serien auf TMDB, damit hier personalisierte Empfehlungen erscheinen.</string>
+
+    <!-- Curated Browse Feeds -->
+    <string name="browse_feed_select">Liste ändern</string>
+    <string name="feed_popular">Beliebt</string>
+    <string name="feed_top_rated">Bestbewertet</string>
+    <string name="feed_now_playing">Aktuell im Kino</string>
+    <string name="feed_upcoming">Demnächst</string>
+    <string name="feed_airing_today">Heute im TV</string>
+    <string name="feed_on_the_air">Aktuell laufend</string>
+
+    <!-- Trailers & Collections -->
+    <string name="section_trailers_videos">Trailer &amp; Videos</string>
+    <string name="action_watch_trailer">Trailer ansehen</string>
+    <string name="collection_screen_title">Filmreihe</string>
+    <string name="collection_part_of_label">Teil der Filmreihe</string>
+    <string name="collection_view_all">Alle Filme dieser Reihe ansehen</string>
+    <string name="collection_movies_header">Filme (%1$d)</string>
 </resources>

@@ -69,7 +69,7 @@
 
     <!-- Lists & Watchlist -->
     <string name="lists_screen_title">My TMDB Lists</string>
-    <string name="lists_tab_custom">Custom Lists (%1$d)</string>
+    <string name="lists_tab_custom">Lists (%1$d)</string>
     <string name="lists_tab_watchlist">Watchlist (%1$d)</string>
     <string name="lists_new_button">New List</string>
     <string name="lists_sign_in_title">Sign in to TMDB</string>
@@ -110,4 +110,50 @@
     <string name="theme_light_desc">Always use the light color scheme</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_dark_desc">Always use the dark color scheme</string>
+
+    <!-- Reviews & Personal Ratings -->
+    <string name="section_reviews">Reviews</string>
+    <string name="reviews_header_count">Reviews (%1$d)</string>
+    <string name="reviews_empty">No reviews on TMDB yet.</string>
+    <string name="reviews_screen_title">Reviews</string>
+    <string name="action_see_all_reviews">See All Reviews (%1$d)</string>
+    <string name="action_discussions_tmdb">Discussions on TMDB</string>
+    <string name="action_write_review_tmdb">Write a Review</string>
+    <string name="review_rating_badge">%1$s / 10</string>
+    <string name="lists_tab_ratings">Ratings (%1$d)</string>
+    <string name="filter_episodes">Episodes</string>
+    <string name="lists_empty_ratings_title">No ratings yet</string>
+    <string name="lists_empty_ratings_body">Tap the \"Rate\" button on any movie, TV show, or episode to see your personal ratings here.</string>
+
+    <!-- Favorites -->
+    <string name="action_favorite">Add to Favorites</string>
+    <string name="action_remove_favorite">Remove from Favorites</string>
+    <string name="snackbar_added_favorite">Added to Favorites</string>
+    <string name="snackbar_removed_favorite">Removed from Favorites</string>
+    <string name="lists_tab_favorites">Favorites (%1$d)</string>
+    <string name="lists_empty_favorites_title">No favorites yet</string>
+    <string name="lists_empty_favorites_body">Tap the heart button on any movie or TV show to save it to your TMDB Favorites.</string>
+
+    <!-- Recommendations -->
+    <string name="section_more_like_this">More Like This</string>
+    <string name="lists_tab_for_you">For You</string>
+    <string name="lists_empty_for_you_title">No recommendations yet</string>
+    <string name="lists_empty_for_you_body">Favorite or rate a few movies and TV shows on TMDB so personalized recommendations appear here.</string>
+
+    <!-- Curated Browse Feeds -->
+    <string name="browse_feed_select">Change browse list</string>
+    <string name="feed_popular">Popular</string>
+    <string name="feed_top_rated">Top Rated</string>
+    <string name="feed_now_playing">Now Playing</string>
+    <string name="feed_upcoming">Upcoming</string>
+    <string name="feed_airing_today">Airing Today</string>
+    <string name="feed_on_the_air">On The Air</string>
+
+    <!-- Trailers & Collections -->
+    <string name="section_trailers_videos">Trailers &amp; Videos</string>
+    <string name="action_watch_trailer">Watch Trailer</string>
+    <string name="collection_screen_title">Collection</string>
+    <string name="collection_part_of_label">Part of Collection</string>
+    <string name="collection_view_all">View all movies in this collection</string>
+    <string name="collection_movies_header">Movies (%1$d)</string>
 </resources>

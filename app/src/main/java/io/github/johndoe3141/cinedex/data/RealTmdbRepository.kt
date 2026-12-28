@@ -2,29 +2,43 @@ package io.github.johndoe3141.cinedex.data
 
 import io.github.johndoe3141.cinedex.data.auth.StoredSession
 import io.github.johndoe3141.cinedex.data.remote.TmdbApiService
+import io.github.johndoe3141.cinedex.data.remote.TmdbCollectionDetailDto
 import io.github.johndoe3141.cinedex.data.remote.TmdbCreateListBodyDto
 import io.github.johndoe3141.cinedex.data.remote.TmdbEpisodeDetailDto
+import io.github.johndoe3141.cinedex.data.remote.TmdbFavoriteBodyDto
 import io.github.johndoe3141.cinedex.data.remote.TmdbListItemMutationDto
 import io.github.johndoe3141.cinedex.data.remote.TmdbListItemsBodyDto
 import io.github.johndoe3141.cinedex.data.remote.TmdbMovieDetailDto
+import io.github.johndoe3141.cinedex.data.remote.TmdbMovieReleaseDatesResponseDto
 import io.github.johndoe3141.cinedex.data.remote.TmdbPersonDetailDto
+import io.github.johndoe3141.cinedex.data.remote.TmdbRatedEpisodeDto
 import io.github.johndoe3141.cinedex.data.remote.TmdbRatingBodyDto
+import io.github.johndoe3141.cinedex.data.remote.TmdbReviewDto
 import io.github.johndoe3141.cinedex.data.remote.TmdbSearchResultDto
 import io.github.johndoe3141.cinedex.data.remote.TmdbSeasonDetailDto
+import io.github.johndoe3141.cinedex.data.remote.TmdbTvContentRatingsResponseDto
 import io.github.johndoe3141.cinedex.data.remote.TmdbTvDetailDto
 import io.github.johndoe3141.cinedex.data.remote.TmdbUpdateListBodyDto
 import io.github.johndoe3141.cinedex.data.remote.TmdbV3SessionConvertBodyDto
 import io.github.johndoe3141.cinedex.data.remote.TmdbV4ApiService
+import io.github.johndoe3141.cinedex.data.remote.TmdbVideosResponseDto
 import io.github.johndoe3141.cinedex.data.remote.TmdbWatchProviderDto
 import io.github.johndoe3141.cinedex.data.remote.TmdbWatchProvidersResponseDto
 import io.github.johndoe3141.cinedex.data.remote.TmdbWatchlistBodyDto
+import io.github.johndoe3141.cinedex.model.BrowseFeed
+import io.github.johndoe3141.cinedex.model.CollectionDetail
+import io.github.johndoe3141.cinedex.model.CollectionSummary
 import io.github.johndoe3141.cinedex.model.CreditItem
 import io.github.johndoe3141.cinedex.model.EpisodeDetail
 import io.github.johndoe3141.cinedex.model.EpisodeItem
 import io.github.johndoe3141.cinedex.model.MediaAccountState
 import io.github.johndoe3141.cinedex.model.MediaType
+import io.github.johndoe3141.cinedex.model.PagedReviewsResult
 import io.github.johndoe3141.cinedex.model.PagedSearchResult
 import io.github.johndoe3141.cinedex.model.PersonDetail
+import io.github.johndoe3141.cinedex.model.RatedItem
+import io.github.johndoe3141.cinedex.model.RatedItemType
+import io.github.johndoe3141.cinedex.model.ReviewItem
 import io.github.johndoe3141.cinedex.model.SearchFilter
 import io.github.johndoe3141.cinedex.model.SearchResultItem
 import io.github.johndoe3141.cinedex.model.SeasonDetail
@@ -33,8 +47,11 @@ import io.github.johndoe3141.cinedex.model.TitleCredits
 import io.github.johndoe3141.cinedex.model.TitleDetail
 import io.github.johndoe3141.cinedex.model.UserList
 import io.github.johndoe3141.cinedex.model.UserListDetail
+import io.github.johndoe3141.cinedex.model.VideoItem
 import io.github.johndoe3141.cinedex.model.WatchProviderItem
 import io.github.johndoe3141.cinedex.model.WatchProvidersInfo
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import java.util.Locale
 
 /**
@@ -50,7 +67,8 @@ class RealTmdbRepository(
     override suspend fun search(
         query: String,
         filter: SearchFilter,
-        page: Int
+        page: Int,
+        browseFeed: BrowseFeed
     ): PagedSearchResult {
         val settings = settingsProvider()
         val language = settings.resolvedLanguage
@@ -59,57 +77,13 @@ class RealTmdbRepository(
 
         val trimmed = query.trim()
         if (trimmed.isEmpty()) {
-            val trendingPath = when (filter) {
-                SearchFilter.ALL -> "all"
-                SearchFilter.MOVIES -> "movie"
-                SearchFilter.TV_SHOWS -> "tv"
-                SearchFilter.PEOPLE -> "person"
-            }
-            val forcedType = when (filter) {
-                SearchFilter.ALL -> null
-                SearchFilter.MOVIES -> MediaType.MOVIE
-                SearchFilter.TV_SHOWS -> MediaType.TV
-                SearchFilter.PEOPLE -> MediaType.PERSON
-            }
-
-            // TMDB's /trending endpoints ignore include_adult, so we filter client-side.
-            // For Trending People with adult filtering enabled, top up across up to 3 pages
-            // so heavily filtered trending pages still fill the screen cleanly.
-            val maxPagesToFetch = if (filter == SearchFilter.PEOPLE && !includeAdult) 3 else 1
-            val collected = mutableListOf<SearchResultItem>()
-            var currentPage = page
-            var totalPages = page
-
-            for (attempt in 0 until maxPagesToFetch) {
-                val response = api.getTrending(trendingPath, language = language, page = currentPage)
-                totalPages = response.totalPages
-                val pageItems = response.results
-                    .filter { dto ->
-                        TmdbContentFilter.shouldIncludeSearchResult(
-                            dto = dto,
-                            forcedType = forcedType,
-                            includeAdult = includeAdult,
-                            isTrendingFeed = true
-                        )
-                    }
-                    .mapNotNull { it.toSearchResult(forcedType, includeAdult = includeAdult) }
-                collected += pageItems
-
-                val uniqueSoFar = collected.distinctBy { it.mediaType to it.id }
-                if (uniqueSoFar.size >= MIN_TRENDING_PAGE_ITEMS || currentPage >= totalPages) {
-                    return PagedSearchResult(
-                        page = currentPage,
-                        totalPages = totalPages,
-                        items = uniqueSoFar
-                    )
-                }
-                currentPage++
-            }
-
-            return PagedSearchResult(
-                page = currentPage,
-                totalPages = totalPages,
-                items = collected.distinctBy { it.mediaType to it.id }
+            return fetchBrowseFeed(
+                filter = filter,
+                feed = browseFeed,
+                language = language,
+                region = region,
+                includeAdult = includeAdult,
+                page = page
             )
         }
 
@@ -161,14 +135,170 @@ class RealTmdbRepository(
         )
     }
 
+    private suspend fun fetchBrowseFeed(
+        filter: SearchFilter,
+        feed: BrowseFeed,
+        language: String,
+        region: String,
+        includeAdult: Boolean,
+        page: Int
+    ): PagedSearchResult {
+        // Combined "All" Popular / Top Rated feeds interleave Movies + TV Shows in parallel
+        if (filter == SearchFilter.ALL && (feed == BrowseFeed.POPULAR || feed == BrowseFeed.TOP_RATED)) {
+            return coroutineScope {
+                val moviesDeferred = async {
+                    if (feed == BrowseFeed.POPULAR) {
+                        api.getPopularMovies(language = language, region = region, page = page)
+                    } else {
+                        api.getTopRatedMovies(language = language, region = region, page = page)
+                    }
+                }
+                val tvDeferred = async {
+                    if (feed == BrowseFeed.POPULAR) {
+                        api.getPopularTv(language = language, page = page)
+                    } else {
+                        api.getTopRatedTv(language = language, page = page)
+                    }
+                }
+                val moviesResp = moviesDeferred.await()
+                val tvResp = tvDeferred.await()
+
+                val movieItems = moviesResp.results
+                    .filter { TmdbContentFilter.shouldIncludeSearchResult(it, MediaType.MOVIE, includeAdult, isTrendingFeed = true) }
+                    .mapNotNull { it.toSearchResult(MediaType.MOVIE, includeAdult = includeAdult) }
+                val tvItems = tvResp.results
+                    .filter { TmdbContentFilter.shouldIncludeSearchResult(it, MediaType.TV, includeAdult, isTrendingFeed = true) }
+                    .mapNotNull { it.toSearchResult(MediaType.TV, includeAdult = includeAdult) }
+
+                val interleaved = buildList {
+                    val maxLen = maxOf(movieItems.size, tvItems.size)
+                    for (i in 0 until maxLen) {
+                        if (i < movieItems.size) add(movieItems[i])
+                        if (i < tvItems.size) add(tvItems[i])
+                    }
+                }.distinctBy { it.mediaType to it.id }
+
+                PagedSearchResult(
+                    page = page,
+                    totalPages = maxOf(moviesResp.totalPages, tvResp.totalPages),
+                    items = interleaved
+                )
+            }
+        }
+
+        val forcedType = when (filter) {
+            SearchFilter.ALL -> null
+            SearchFilter.MOVIES -> MediaType.MOVIE
+            SearchFilter.TV_SHOWS -> MediaType.TV
+            SearchFilter.PEOPLE -> MediaType.PERSON
+        }
+
+        // TMDB's /trending and /person/popular endpoints ignore include_adult, so we filter client-side.
+        // For People feeds with adult filtering enabled, top up across up to 3 pages so heavily
+        // filtered pages still fill the screen cleanly.
+        val maxPagesToFetch = if (filter == SearchFilter.PEOPLE && !includeAdult) 3 else 1
+        val collected = mutableListOf<SearchResultItem>()
+        var currentPage = page
+        var totalPages = page
+
+        for (attempt in 0 until maxPagesToFetch) {
+            val response = when (filter) {
+                SearchFilter.ALL -> api.getTrending("all", language = language, page = currentPage)
+                SearchFilter.MOVIES -> when (feed) {
+                    BrowseFeed.POPULAR -> api.getPopularMovies(language = language, region = region, page = currentPage)
+                    BrowseFeed.TOP_RATED -> api.getTopRatedMovies(language = language, region = region, page = currentPage)
+                    BrowseFeed.NOW_PLAYING -> api.getNowPlayingMovies(language = language, region = region, page = currentPage)
+                    BrowseFeed.UPCOMING -> api.getUpcomingMovies(language = language, region = region, page = currentPage)
+                    else -> api.getTrending("movie", language = language, page = currentPage)
+                }
+                SearchFilter.TV_SHOWS -> when (feed) {
+                    BrowseFeed.POPULAR -> api.getPopularTv(language = language, page = currentPage)
+                    BrowseFeed.TOP_RATED -> api.getTopRatedTv(language = language, page = currentPage)
+                    BrowseFeed.AIRING_TODAY -> api.getAiringTodayTv(language = language, page = currentPage)
+                    BrowseFeed.ON_THE_AIR -> api.getOnTheAirTv(language = language, page = currentPage)
+                    else -> api.getTrending("tv", language = language, page = currentPage)
+                }
+                SearchFilter.PEOPLE -> when (feed) {
+                    BrowseFeed.POPULAR -> api.getPopularPeople(language = language, page = currentPage)
+                    else -> api.getTrending("person", language = language, page = currentPage)
+                }
+            }
+            totalPages = response.totalPages
+            val pageItems = response.results
+                .filter { dto ->
+                    TmdbContentFilter.shouldIncludeSearchResult(
+                        dto = dto,
+                        forcedType = forcedType,
+                        includeAdult = includeAdult,
+                        isTrendingFeed = true
+                    )
+                }
+                .mapNotNull { it.toSearchResult(forcedType, includeAdult = includeAdult) }
+            collected += pageItems
+
+            val uniqueSoFar = collected.distinctBy { it.mediaType to it.id }
+            if (uniqueSoFar.size >= MIN_TRENDING_PAGE_ITEMS || currentPage >= totalPages) {
+                return PagedSearchResult(
+                    page = currentPage,
+                    totalPages = totalPages,
+                    items = uniqueSoFar
+                )
+            }
+            currentPage++
+        }
+
+        return PagedSearchResult(
+            page = currentPage,
+            totalPages = totalPages,
+            items = collected.distinctBy { it.mediaType to it.id }
+        )
+    }
+
     override suspend fun getTitleDetail(id: Int, mediaType: MediaType): TitleDetail? {
         val settings = settingsProvider()
         val language = settings.resolvedLanguage
         val region = settings.resolvedRegion
-        return when (mediaType) {
-            MediaType.MOVIE -> api.getMovieDetail(id, language = language).toTitleDetail(region)
-            MediaType.TV -> api.getTvDetail(id, language = language).toTitleDetail(region)
-            MediaType.PERSON -> null
+        val includeAdult = settings.includeAdult
+        val langShort = language.substringBefore("-").ifBlank { "en" }
+        val videoLanguages = if (langShort.equals("en", ignoreCase = true)) {
+            "en,null"
+        } else {
+            "$langShort,en,null"
+        }
+        val baseDetail = when (mediaType) {
+            MediaType.MOVIE -> api.getMovieDetail(
+                movieId = id,
+                includeVideoLanguage = videoLanguages,
+                language = language
+            ).toTitleDetail(region, includeAdult)
+            MediaType.TV -> api.getTvDetail(
+                tvId = id,
+                includeVideoLanguage = videoLanguages,
+                language = language
+            ).toTitleDetail(region, includeAdult)
+            MediaType.PERSON -> return null
+        }
+
+        // Most TMDB reviews are written in English; fall back to en-US if the localized detail returned none.
+        return if (baseDetail.totalReviewCount == 0 && !language.equals("en-US", ignoreCase = true)) {
+            val fallback = runCatching {
+                val res = when (mediaType) {
+                    MediaType.MOVIE -> api.getMovieReviews(id, language = "en-US", page = 1)
+                    MediaType.TV -> api.getTvReviews(id, language = "en-US", page = 1)
+                    MediaType.PERSON -> null
+                }
+                res
+            }.getOrNull()
+            if (fallback != null && fallback.results.isNotEmpty()) {
+                baseDetail.copy(
+                    reviewsPreview = fallback.results.mapNotNull { it.toReviewItem() }.take(2),
+                    totalReviewCount = fallback.totalResults.coerceAtLeast(fallback.results.size)
+                )
+            } else {
+                baseDetail
+            }
+        } else {
+            baseDetail
         }
     }
 
@@ -179,6 +309,39 @@ class RealTmdbRepository(
             cast = detail.cast,
             crew = detail.crew
         )
+    }
+
+    override suspend fun getTitleReviews(
+        id: Int,
+        mediaType: MediaType,
+        page: Int
+    ): PagedReviewsResult {
+        val language = settingsProvider().resolvedLanguage
+        var response = when (mediaType) {
+            MediaType.MOVIE -> api.getMovieReviews(id, language = language, page = page)
+            MediaType.TV -> api.getTvReviews(id, language = language, page = page)
+            MediaType.PERSON -> return PagedReviewsResult(1, 1, 0, emptyList())
+        }
+        if (response.totalResults == 0 && !language.equals("en-US", ignoreCase = true)) {
+            response = when (mediaType) {
+                MediaType.MOVIE -> api.getMovieReviews(id, language = "en-US", page = page)
+                MediaType.TV -> api.getTvReviews(id, language = "en-US", page = page)
+                MediaType.PERSON -> return PagedReviewsResult(1, 1, 0, emptyList())
+            }
+        }
+        val items = response.results.mapNotNull { it.toReviewItem() }
+        return PagedReviewsResult(
+            page = response.page,
+            totalPages = response.totalPages.coerceAtLeast(1),
+            totalResults = response.totalResults.coerceAtLeast(items.size),
+            items = items
+        )
+    }
+
+    override suspend fun getCollectionDetail(collectionId: Int): CollectionDetail {
+        val settings = settingsProvider()
+        val dto = api.getCollectionDetail(collectionId, language = settings.resolvedLanguage)
+        return dto.toCollectionDetail(includeAdult = settings.includeAdult)
     }
 
     override suspend fun getSeasonDetail(tvId: Int, seasonNumber: Int): SeasonDetail {
@@ -352,6 +515,72 @@ class RealTmdbRepository(
         return (movies + shows).distinctBy { it.mediaType to it.id }
     }
 
+    override suspend fun getFavorites(): List<SearchResultItem> {
+        val (accountIdV3, sessionId) = getV3AccountAndSession() ?: return emptyList()
+        val language = settingsProvider().resolvedLanguage
+
+        val movies = api.getFavoriteMovies(accountIdV3, sessionId, language = language)
+            .results
+            .mapNotNull { it.toSearchResult(MediaType.MOVIE) }
+
+        val shows = api.getFavoriteTv(accountIdV3, sessionId, language = language)
+            .results
+            .mapNotNull { it.toSearchResult(MediaType.TV) }
+
+        return (movies + shows).distinctBy { it.mediaType to it.id }
+    }
+
+    override suspend fun getRatedItems(): List<RatedItem> {
+        val (accountIdV3, sessionId) = getV3AccountAndSession() ?: return emptyList()
+        val language = settingsProvider().resolvedLanguage
+
+        val movies = api.getRatedMovies(accountIdV3, sessionId, language = language)
+            .results
+            .mapNotNull { it.toRatedItem(RatedItemType.MOVIE) }
+
+        val shows = api.getRatedTv(accountIdV3, sessionId, language = language)
+            .results
+            .mapNotNull { it.toRatedItem(RatedItemType.TV) }
+
+        val episodes = api.getRatedEpisodes(accountIdV3, sessionId, language = language)
+            .results
+            .mapNotNull { it.toRatedEpisodeItem() }
+
+        return (movies + shows + episodes).distinctBy { Triple(it.type, it.id, it.episodeNumber) }
+    }
+
+    override suspend fun getPersonalRecommendations(): List<SearchResultItem> {
+        val session = sessionProvider() ?: return emptyList()
+        val settings = settingsProvider()
+        val language = settings.resolvedLanguage
+        val includeAdult = settings.includeAdult
+        val bearer = "Bearer ${session.accessToken}"
+
+        val movies = runCatching {
+            v4Api.getRecommendedMovies(bearer, session.accountId, language = language)
+                .results
+                .filter { includeAdult || !it.adult }
+                .mapNotNull { it.toSearchResult(MediaType.MOVIE, includeAdult = includeAdult) }
+        }.getOrDefault(emptyList())
+
+        val shows = runCatching {
+            v4Api.getRecommendedTv(bearer, session.accountId, language = language)
+                .results
+                .filter { includeAdult || !it.adult }
+                .mapNotNull { it.toSearchResult(MediaType.TV, includeAdult = includeAdult) }
+        }.getOrDefault(emptyList())
+
+        // Interleave movies and TV shows so the "All" view has a balanced mix
+        val interleaved = buildList {
+            val maxLen = maxOf(movies.size, shows.size)
+            for (i in 0 until maxLen) {
+                if (i < movies.size) add(movies[i])
+                if (i < shows.size) add(shows[i])
+            }
+        }
+        return interleaved.distinctBy { it.mediaType to it.id }
+    }
+
     override suspend fun setWatchlist(mediaId: Int, mediaType: MediaType, inWatchlist: Boolean) {
         val (accountIdV3, sessionId) = requireV3AccountAndSession()
         val response = api.setWatchlistStatus(
@@ -368,6 +597,22 @@ class RealTmdbRepository(
         }
     }
 
+    override suspend fun setFavorite(mediaId: Int, mediaType: MediaType, isFavorite: Boolean) {
+        val (accountIdV3, sessionId) = requireV3AccountAndSession()
+        val response = api.setFavoriteStatus(
+            accountId = accountIdV3,
+            sessionId = sessionId,
+            body = TmdbFavoriteBodyDto(
+                mediaType = mediaType.toTmdbV4MediaType(),
+                mediaId = mediaId,
+                favorite = isFavorite
+            )
+        )
+        if (!response.success) {
+            error(response.statusMessage ?: "Couldn't update favorites.")
+        }
+    }
+
     override suspend fun getTitleAccountState(mediaId: Int, mediaType: MediaType): MediaAccountState {
         val sessionId = getOrConvertV3SessionId() ?: return MediaAccountState()
         val dto = when (mediaType) {
@@ -377,6 +622,7 @@ class RealTmdbRepository(
         }
         return MediaAccountState(
             isInWatchlist = dto.watchlist,
+            isFavorite = dto.favorite,
             userRating = dto.userRatingValue
         )
     }
@@ -600,7 +846,10 @@ class RealTmdbRepository(
         )
     }
 
-    private fun TmdbMovieDetailDto.toTitleDetail(regionCode: String): TitleDetail {
+    private fun TmdbMovieDetailDto.toTitleDetail(
+        regionCode: String,
+        includeAdult: Boolean
+    ): TitleDetail {
         val year = releaseDate?.take(4)?.takeIf { it.isNotBlank() } ?: "TBA"
         val runtimeText = formatRuntime(runtime)
 
@@ -645,12 +894,29 @@ class RealTmdbRepository(
             tagline = tagline.orEmpty(),
             releaseYear = year,
             runtimeOrSeasons = runtimeText,
+            certification = releaseDates.resolveCertification(regionCode),
             rating = voteAverage,
             genres = genres.map { it.name },
             overview = overview?.takeIf { it.isNotBlank() } ?: "No overview available.",
             cast = fullCast,
             crew = fullCrew,
             watchProviders = watchProviders.toWatchProvidersInfo(regionCode),
+            reviewsPreview = reviews?.results.orEmpty().mapNotNull { it.toReviewItem() }.take(2),
+            totalReviewCount = reviews?.let { it.totalResults.coerceAtLeast(it.results.size) } ?: 0,
+            recommendations = recommendations?.results.orEmpty()
+                .filter { includeAdult || !it.adult }
+                .mapNotNull { it.toSearchResult(MediaType.MOVIE, includeAdult = includeAdult) }
+                .distinctBy { it.id }
+                .take(15),
+            videos = videos.toRankedVideos(),
+            collection = belongsToCollection?.takeIf { it.name.isNotBlank() }?.let {
+                CollectionSummary(
+                    id = it.id,
+                    name = it.name,
+                    posterUrl = TmdbConfig.posterUrl(it.posterPath, size = "w342"),
+                    backdropUrl = TmdbConfig.backdropUrl(it.backdropPath, size = "w780")
+                )
+            },
             posterUrl = TmdbConfig.posterUrl(posterPath, size = "w500"),
             backdropUrl = TmdbConfig.backdropUrl(backdropPath),
             voteCount = voteCount,
@@ -658,7 +924,10 @@ class RealTmdbRepository(
         )
     }
 
-    private fun TmdbTvDetailDto.toTitleDetail(regionCode: String): TitleDetail {
+    private fun TmdbTvDetailDto.toTitleDetail(
+        regionCode: String,
+        includeAdult: Boolean
+    ): TitleDetail {
         val year = firstAirDate?.take(4)?.takeIf { it.isNotBlank() } ?: "TBA"
         val seasonsText = buildList {
             numberOfSeasons?.takeIf { it > 0 }?.let { add("$it ${if (it == 1) "Season" else "Seasons"}") }
@@ -753,6 +1022,7 @@ class RealTmdbRepository(
             tagline = tagline.orEmpty(),
             releaseYear = year,
             runtimeOrSeasons = seasonsText,
+            certification = contentRatings.resolveCertification(regionCode),
             rating = voteAverage,
             genres = genres.map { it.name },
             overview = overview?.takeIf { it.isNotBlank() } ?: "No overview available.",
@@ -760,6 +1030,14 @@ class RealTmdbRepository(
             crew = fullCrew,
             seasons = mappedSeasons,
             watchProviders = watchProviders.toWatchProvidersInfo(regionCode),
+            reviewsPreview = reviews?.results.orEmpty().mapNotNull { it.toReviewItem() }.take(2),
+            totalReviewCount = reviews?.let { it.totalResults.coerceAtLeast(it.results.size) } ?: 0,
+            recommendations = recommendations?.results.orEmpty()
+                .filter { includeAdult || !it.adult }
+                .mapNotNull { it.toSearchResult(MediaType.TV, includeAdult = includeAdult) }
+                .distinctBy { it.id }
+                .take(15),
+            videos = videos.toRankedVideos(),
             posterUrl = TmdbConfig.posterUrl(posterPath, size = "w500"),
             backdropUrl = TmdbConfig.backdropUrl(backdropPath),
             voteCount = voteCount,
@@ -1025,8 +1303,190 @@ class RealTmdbRepository(
         }
     }
 
+    private fun TmdbCollectionDetailDto.toCollectionDetail(includeAdult: Boolean): CollectionDetail {
+        val sortedParts = parts
+            .filter { includeAdult || !it.adult }
+            .sortedWith(
+                compareBy<TmdbSearchResultDto> { it.releaseDate.isNullOrBlank() }
+                    .thenBy { it.releaseDate.orEmpty() }
+            )
+            .mapNotNull { it.toSearchResult(MediaType.MOVIE, includeAdult = includeAdult) }
+            .distinctBy { it.id }
+
+        return CollectionDetail(
+            id = id,
+            name = name.ifBlank { "Collection" },
+            overview = overview?.takeIf { it.isNotBlank() }.orEmpty(),
+            posterUrl = TmdbConfig.posterUrl(posterPath, size = "w342"),
+            backdropUrl = TmdbConfig.backdropUrl(backdropPath, size = "w780"),
+            parts = sortedParts
+        )
+    }
+
+    private fun TmdbVideosResponseDto?.toRankedVideos(): List<VideoItem> {
+        return this?.results.orEmpty()
+            .filter { it.site.equals("YouTube", ignoreCase = true) && it.key.isNotBlank() }
+            .sortedWith(
+                compareBy<io.github.johndoe3141.cinedex.data.remote.TmdbVideoDto> { videoPriority(it.type, it.official) }
+                    .thenByDescending { it.official }
+            )
+            .distinctBy { it.key }
+            .take(8)
+            .map { dto ->
+                VideoItem(
+                    id = dto.id.ifBlank { dto.key },
+                    key = dto.key,
+                    name = dto.name.ifBlank { dto.type.ifBlank { "Video" } },
+                    type = dto.type.ifBlank { "Video" },
+                    official = dto.official
+                )
+            }
+    }
+
+    private fun videoPriority(type: String, official: Boolean): Int = when {
+        type.equals("Trailer", ignoreCase = true) && official -> 0
+        type.equals("Trailer", ignoreCase = true) -> 1
+        type.equals("Teaser", ignoreCase = true) && official -> 2
+        type.equals("Teaser", ignoreCase = true) -> 3
+        official -> 4
+        else -> 5
+    }
+
+    private fun TmdbMovieReleaseDatesResponseDto?.resolveCertification(regionCode: String): String? {
+        val countries = this?.results.orEmpty()
+        fun findForCountry(code: String): String? {
+            val entries = countries
+                .firstOrNull { it.iso31661.equals(code, ignoreCase = true) }
+                ?.releaseDates.orEmpty()
+                .filter { it.certification.isNotBlank() }
+            // Prefer Theatrical (3) or Digital (4), otherwise first non-blank certification
+            return entries.firstOrNull { it.type == 3 }?.certification?.trim()
+                ?: entries.firstOrNull { it.type == 4 }?.certification?.trim()
+                ?: entries.firstOrNull()?.certification?.trim()
+        }
+        return findForCountry(regionCode) ?: findForCountry("US")
+    }
+
+    private fun TmdbTvContentRatingsResponseDto?.resolveCertification(regionCode: String): String? {
+        val ratings = this?.results.orEmpty()
+        fun findForCountry(code: String): String? =
+            ratings.firstOrNull {
+                it.iso31661.equals(code, ignoreCase = true) && it.rating.isNotBlank()
+            }?.rating?.trim()
+        return findForCountry(regionCode) ?: findForCountry("US")
+    }
+
+    private fun TmdbReviewDto.toReviewItem(): ReviewItem? {
+        val cleanedContent = TmdbReviewFormatter.cleanReviewText(content)
+        if (cleanedContent.isBlank()) return null
+
+        val displayAuthor = authorDetails?.name?.takeIf { it.isNotBlank() }
+            ?: author.takeIf { it.isNotBlank() }
+            ?: authorDetails?.username?.takeIf { it.isNotBlank() }
+            ?: "TMDB User"
+
+        return ReviewItem(
+            id = id,
+            author = displayAuthor,
+            username = authorDetails?.username?.takeIf { it.isNotBlank() },
+            avatarUrl = TmdbConfig.avatarUrl(authorDetails?.avatarPath),
+            rating = authorDetails?.rating?.takeIf { it > 0.0 },
+            content = cleanedContent,
+            createdDate = createdAt?.take(10)?.takeIf { it.length == 10 },
+            url = url?.takeIf { it.isNotBlank() }
+        )
+    }
+
+    private fun TmdbSearchResultDto.toRatedItem(type: RatedItemType): RatedItem? {
+        val score = rating?.takeIf { it > 0.0 } ?: return null
+        val displayTitle = when (type) {
+            RatedItemType.MOVIE -> title ?: name
+            RatedItemType.TV -> name ?: title
+            RatedItemType.EPISODE -> name ?: title
+        }?.takeIf { it.isNotBlank() } ?: return null
+
+        val year = when (type) {
+            RatedItemType.MOVIE -> releaseDate?.take(4)?.takeIf { it.isNotBlank() }
+            RatedItemType.TV -> firstAirDate?.take(4)?.takeIf { it.isNotBlank() }
+            RatedItemType.EPISODE -> null
+        }
+        val subtitle = when (type) {
+            RatedItemType.MOVIE -> if (year != null) "Movie • $year" else "Movie"
+            RatedItemType.TV -> if (year != null) "TV Show • $year" else "TV Show"
+            RatedItemType.EPISODE -> "Episode"
+        }
+
+        return RatedItem(
+            id = id,
+            type = type,
+            title = displayTitle,
+            subtitle = subtitle,
+            userRating = score,
+            tmdbRating = voteAverage?.takeIf { it > 0.0 },
+            imageUrl = TmdbConfig.posterUrl(posterPath)
+        )
+    }
+
+    private fun TmdbRatedEpisodeDto.toRatedEpisodeItem(): RatedItem? {
+        if (rating <= 0.0) return null
+        val displayName = name.takeIf { it.isNotBlank() } ?: "Episode $episodeNumber"
+        val dateText = airDate?.takeIf { it.isNotBlank() }
+        val epLabel = "S$seasonNumber E$episodeNumber"
+        val subtitle = if (dateText != null) "$epLabel • $dateText" else epLabel
+
+        return RatedItem(
+            id = id,
+            type = RatedItemType.EPISODE,
+            title = displayName,
+            subtitle = subtitle,
+            userRating = rating,
+            tmdbRating = voteAverage?.takeIf { it > 0.0 },
+            imageUrl = TmdbConfig.stillUrl(stillPath),
+            tvId = showId,
+            seasonNumber = seasonNumber,
+            episodeNumber = episodeNumber
+        )
+    }
+
     companion object {
         private const val MIN_TRENDING_PAGE_ITEMS = 10
+    }
+}
+
+/**
+ * Cleans up raw Markdown and lightweight HTML occasionally embedded in TMDB user reviews
+ * so they read cleanly in plain Compose Text.
+ */
+internal object TmdbReviewFormatter {
+    private val htmlBreakRegex = Regex("""<br\s*/?>""", RegexOption.IGNORE_CASE)
+    private val htmlTagRegex = Regex("""</?(?:em|i|b|strong|p|u|a|blockquote|span|div)[^>]*>""", RegexOption.IGNORE_CASE)
+    private val markdownLinkRegex = Regex("""\[([^]]+)]\((https?://[^)]+)\)""")
+    private val headingPrefixRegex = Regex("""(?m)^\s*#{1,6}\s+""")
+    private val quotePrefixRegex = Regex("""(?m)^\s*>\s?""")
+    private val boldRegex = Regex("""\*\*(.+?)\*\*|__(.+?)__""")
+    private val italicRegex = Regex("""(?<!\w)\*(?!\s)(.+?)(?<!\s)\*(?!\w)|(?<!\w)_(?!\s)(.+?)(?<!\s)_(?!\w)""")
+    private val excessNewlinesRegex = Regex("""\n{3,}""")
+
+    fun cleanReviewText(raw: String): String {
+        return raw
+            .replace("\r\n", "\n")
+            .replace("\r", "\n")
+            .replace(htmlBreakRegex, "\n")
+            .replace(htmlTagRegex, "")
+            .replace("&quot;", "\"")
+            .replace("&#39;", "'")
+            .replace("&apos;", "'")
+            .replace("&amp;", "&")
+            .replace("&lt;", "<")
+            .replace("&gt;", ">")
+            .replace("&nbsp;", " ")
+            .replace(markdownLinkRegex, "$1")
+            .replace(headingPrefixRegex, "")
+            .replace(quotePrefixRegex, "")
+            .replace(boldRegex) { it.groupValues[1].ifEmpty { it.groupValues[2] } }
+            .replace(italicRegex) { it.groupValues[1].ifEmpty { it.groupValues[2] } }
+            .replace(excessNewlinesRegex, "\n\n")
+            .trim()
     }
 }
 
@@ -1041,7 +1501,7 @@ class RealTmdbRepository(
  *   `known_for` credit with at least [MIN_TRENDING_PERSON_KNOWN_FOR_VOTES] TMDB votes.
  */
 internal object TmdbContentFilter {
-    const val MIN_TRENDING_PERSON_KNOWN_FOR_VOTES = 50
+    const val MIN_TRENDING_PERSON_KNOWN_FOR_VOTES = 500
 
     fun shouldIncludeSearchResult(
         dto: TmdbSearchResultDto,

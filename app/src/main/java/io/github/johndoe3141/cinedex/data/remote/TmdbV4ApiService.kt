@@ -86,4 +86,22 @@ interface TmdbV4ApiService {
         @Path("listId") listId: Int,
         @Body body: TmdbListItemsBodyDto
     ): TmdbV4StatusResponseDto
+
+    // --- Personalized Account Recommendations (based on user's Favorites & Ratings) ---
+
+    @GET("account/{accountId}/movie/recommendations")
+    suspend fun getRecommendedMovies(
+        @Header("Authorization") userBearerHeader: String,
+        @Path("accountId") accountId: String,
+        @Query("language") language: String = "en-US",
+        @Query("page") page: Int = 1
+    ): TmdbPagedResponseDto<TmdbSearchResultDto>
+
+    @GET("account/{accountId}/tv/recommendations")
+    suspend fun getRecommendedTv(
+        @Header("Authorization") userBearerHeader: String,
+        @Path("accountId") accountId: String,
+        @Query("language") language: String = "en-US",
+        @Query("page") page: Int = 1
+    ): TmdbPagedResponseDto<TmdbSearchResultDto>
 }

@@ -20,6 +20,28 @@ enum class SearchFilter(val label: String) {
 }
 
 /**
+ * Curated TMDB discovery feeds shown on the Search screen when the search bar is empty.
+ */
+enum class BrowseFeed {
+    TRENDING,
+    POPULAR,
+    TOP_RATED,
+    NOW_PLAYING,
+    UPCOMING,
+    AIRING_TODAY,
+    ON_THE_AIR;
+
+    companion object {
+        fun availableFor(filter: SearchFilter): List<BrowseFeed> = when (filter) {
+            SearchFilter.ALL -> listOf(TRENDING, POPULAR, TOP_RATED)
+            SearchFilter.MOVIES -> listOf(TRENDING, POPULAR, TOP_RATED, NOW_PLAYING, UPCOMING)
+            SearchFilter.TV_SHOWS -> listOf(TRENDING, POPULAR, TOP_RATED, AIRING_TODAY, ON_THE_AIR)
+            SearchFilter.PEOPLE -> listOf(TRENDING, POPULAR)
+        }
+    }
+}
+
+/**
  * A lightweight summary item returned by search or trending (movies, TV shows, or people).
  */
 data class SearchResultItem(
@@ -129,6 +151,72 @@ data class WatchProvidersInfo(
 }
 
 /**
+ * A user review from TMDB (read-only via TMDB API).
+ */
+data class ReviewItem(
+    val id: String,
+    val author: String,
+    val username: String? = null,
+    val avatarUrl: String? = null,
+    val rating: Double? = null,
+    val content: String,
+    val createdDate: String? = null,
+    val url: String? = null
+)
+
+/**
+ * A single page of TMDB reviews for a Movie or TV Show.
+ */
+data class PagedReviewsResult(
+    val page: Int,
+    val totalPages: Int,
+    val totalResults: Int,
+    val items: List<ReviewItem>
+) {
+    val hasMorePages: Boolean
+        get() = page < totalPages
+}
+
+/**
+ * A YouTube trailer, teaser, or featurette returned by TMDB's videos endpoint.
+ */
+data class VideoItem(
+    val id: String,
+    val key: String,
+    val name: String,
+    val type: String,
+    val official: Boolean = false
+) {
+    val youtubeUrl: String
+        get() = "https://www.youtube.com/watch?v=$key"
+
+    val thumbnailUrl: String
+        get() = "https://img.youtube.com/vi/$key/hqdefault.jpg"
+}
+
+/**
+ * Lightweight franchise/collection reference attached to a Movie (e.g., "Dune Collection").
+ */
+data class CollectionSummary(
+    val id: Int,
+    val name: String,
+    val posterUrl: String? = null,
+    val backdropUrl: String? = null
+)
+
+/**
+ * Full details of a TMDB Movie Collection, including all movies in the franchise.
+ */
+data class CollectionDetail(
+    val id: Int,
+    val name: String,
+    val overview: String,
+    val posterUrl: String? = null,
+    val backdropUrl: String? = null,
+    val parts: List<SearchResultItem>
+)
+
+/**
  * Full details for a Movie or TV Show, displayed on TitleDetailScreen.
  */
 data class TitleDetail(
@@ -138,6 +226,7 @@ data class TitleDetail(
     val tagline: String,
     val releaseYear: String,
     val runtimeOrSeasons: String,
+    val certification: String? = null,
     val rating: Double,
     val genres: List<String>,
     val overview: String,
@@ -145,6 +234,11 @@ data class TitleDetail(
     val crew: List<CreditItem>,
     val seasons: List<SeasonSummary> = emptyList(),
     val watchProviders: WatchProvidersInfo? = null,
+    val reviewsPreview: List<ReviewItem> = emptyList(),
+    val totalReviewCount: Int = 0,
+    val recommendations: List<SearchResultItem> = emptyList(),
+    val videos: List<VideoItem> = emptyList(),
+    val collection: CollectionSummary? = null,
     val posterUrl: String? = null,
     val backdropUrl: String? = null,
     val voteCount: Int = 0,
@@ -231,5 +325,31 @@ sealed interface AuthState {
  */
 data class MediaAccountState(
     val isInWatchlist: Boolean = false,
+    val isFavorite: Boolean = false,
     val userRating: Double? = null
+)
+
+/**
+ * Category for items displayed on the signed-in user's Ratings tab.
+ */
+enum class RatedItemType {
+    MOVIE,
+    TV,
+    EPISODE
+}
+
+/**
+ * A Movie, TV Show, or TV Episode rated by the signed-in TMDB user.
+ */
+data class RatedItem(
+    val id: Int,
+    val type: RatedItemType,
+    val title: String,
+    val subtitle: String,
+    val userRating: Double,
+    val tmdbRating: Double? = null,
+    val imageUrl: String? = null,
+    val tvId: Int? = null,
+    val seasonNumber: Int? = null,
+    val episodeNumber: Int? = null
 )

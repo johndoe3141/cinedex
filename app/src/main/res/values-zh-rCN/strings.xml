@@ -69,7 +69,7 @@
 
     <!-- Lists & Watchlist -->
     <string name="lists_screen_title">我的 TMDB 片单</string>
-    <string name="lists_tab_custom">自定义片单 (%1$d)</string>
+    <string name="lists_tab_custom">片单 (%1$d)</string>
     <string name="lists_tab_watchlist">想看列表 (%1$d)</string>
     <string name="lists_new_button">新建片单</string>
     <string name="lists_sign_in_title">登录 TMDB</string>
@@ -110,4 +110,50 @@
     <string name="theme_light_desc">始终使用浅色主题</string>
     <string name="theme_dark">深色</string>
     <string name="theme_dark_desc">始终使用深色主题</string>
+
+    <!-- Reviews & Personal Ratings -->
+    <string name="section_reviews">影评</string>
+    <string name="reviews_header_count">影评 (%1$d)</string>
+    <string name="reviews_empty">TMDB 上暂无影评。</string>
+    <string name="reviews_screen_title">影评</string>
+    <string name="action_see_all_reviews">查看全部影评 (%1$d)</string>
+    <string name="action_discussions_tmdb">前往 TMDB 讨论区</string>
+    <string name="action_write_review_tmdb">撰写影评</string>
+    <string name="review_rating_badge">%1$s / 10</string>
+    <string name="lists_tab_ratings">评分 (%1$d)</string>
+    <string name="filter_episodes">单集</string>
+    <string name="lists_empty_ratings_title">暂无评分</string>
+    <string name="lists_empty_ratings_body">在任意电影、剧集或单集页面点击“评分”，即可在此查看您的个人评分。</string>
+
+    <!-- Favorites -->
+    <string name="action_favorite">加入收藏</string>
+    <string name="action_remove_favorite">取消收藏</string>
+    <string name="snackbar_added_favorite">已加入收藏</string>
+    <string name="snackbar_removed_favorite">已取消收藏</string>
+    <string name="lists_tab_favorites">收藏 (%1$d)</string>
+    <string name="lists_empty_favorites_title">暂无收藏</string>
+    <string name="lists_empty_favorites_body">在任意电影或剧集页面点击心形按钮，即可将其保存到您的 TMDB 收藏中。</string>
+
+    <!-- Recommendations -->
+    <string name="section_more_like_this">相似推荐</string>
+    <string name="lists_tab_for_you">为你推荐</string>
+    <string name="lists_empty_for_you_title">暂无推荐内容</string>
+    <string name="lists_empty_for_you_body">在 TMDB 上收藏或评分一些电影和剧集后，这里将显示为您定制的个性化推荐。</string>
+
+    <!-- Curated Browse Feeds -->
+    <string name="browse_feed_select">切换列表</string>
+    <string name="feed_popular">热门</string>
+    <string name="feed_top_rated">高分排行</string>
+    <string name="feed_now_playing">正在热映</string>
+    <string name="feed_upcoming">即将上映</string>
+    <string name="feed_airing_today">今日播出</string>
+    <string name="feed_on_the_air">正在播出</string>
+
+    <!-- Trailers & Collections -->
+    <string name="section_trailers_videos">预告片与视频</string>
+    <string name="action_watch_trailer">观看预告片</string>
+    <string name="collection_screen_title">系列合集</string>
+    <string name="collection_part_of_label">所属系列</string>
+    <string name="collection_view_all">查看该系列的全部电影</string>
+    <string name="collection_movies_header">电影 (%1$d)</string>
 </resources>

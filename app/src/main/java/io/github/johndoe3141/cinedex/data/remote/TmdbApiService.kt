@@ -13,11 +13,69 @@ import retrofit2.http.Query
  */
 interface TmdbApiService {
 
-    // --- Trending (shown when the search bar is empty) ---
+    // --- Trending & Curated Browse Feeds (shown when the search bar is empty) ---
 
     @GET("trending/{mediaType}/week")
     suspend fun getTrending(
         @Path("mediaType") mediaType: String,
+        @Query("language") language: String = "en-US",
+        @Query("page") page: Int = 1
+    ): TmdbPagedResponseDto<TmdbSearchResultDto>
+
+    @GET("movie/popular")
+    suspend fun getPopularMovies(
+        @Query("language") language: String = "en-US",
+        @Query("region") region: String? = null,
+        @Query("page") page: Int = 1
+    ): TmdbPagedResponseDto<TmdbSearchResultDto>
+
+    @GET("movie/top_rated")
+    suspend fun getTopRatedMovies(
+        @Query("language") language: String = "en-US",
+        @Query("region") region: String? = null,
+        @Query("page") page: Int = 1
+    ): TmdbPagedResponseDto<TmdbSearchResultDto>
+
+    @GET("movie/now_playing")
+    suspend fun getNowPlayingMovies(
+        @Query("language") language: String = "en-US",
+        @Query("region") region: String? = null,
+        @Query("page") page: Int = 1
+    ): TmdbPagedResponseDto<TmdbSearchResultDto>
+
+    @GET("movie/upcoming")
+    suspend fun getUpcomingMovies(
+        @Query("language") language: String = "en-US",
+        @Query("region") region: String? = null,
+        @Query("page") page: Int = 1
+    ): TmdbPagedResponseDto<TmdbSearchResultDto>
+
+    @GET("tv/popular")
+    suspend fun getPopularTv(
+        @Query("language") language: String = "en-US",
+        @Query("page") page: Int = 1
+    ): TmdbPagedResponseDto<TmdbSearchResultDto>
+
+    @GET("tv/top_rated")
+    suspend fun getTopRatedTv(
+        @Query("language") language: String = "en-US",
+        @Query("page") page: Int = 1
+    ): TmdbPagedResponseDto<TmdbSearchResultDto>
+
+    @GET("tv/airing_today")
+    suspend fun getAiringTodayTv(
+        @Query("language") language: String = "en-US",
+        @Query("page") page: Int = 1
+    ): TmdbPagedResponseDto<TmdbSearchResultDto>
+
+    @GET("tv/on_the_air")
+    suspend fun getOnTheAirTv(
+        @Query("language") language: String = "en-US",
+        @Query("page") page: Int = 1
+    ): TmdbPagedResponseDto<TmdbSearchResultDto>
+
+    @GET("person/popular")
+    suspend fun getPopularPeople(
         @Query("language") language: String = "en-US",
         @Query("page") page: Int = 1
     ): TmdbPagedResponseDto<TmdbSearchResultDto>
@@ -62,7 +120,8 @@ interface TmdbApiService {
     @GET("movie/{movieId}")
     suspend fun getMovieDetail(
         @Path("movieId") movieId: Int,
-        @Query("append_to_response") appendToResponse: String = "credits,watch/providers",
+        @Query("append_to_response") appendToResponse: String = "credits,watch/providers,reviews,recommendations,videos,release_dates",
+        @Query("include_video_language") includeVideoLanguage: String = "en,null",
         @Query("language") language: String = "en-US"
     ): TmdbMovieDetailDto
 
@@ -70,9 +129,30 @@ interface TmdbApiService {
     @GET("tv/{tvId}")
     suspend fun getTvDetail(
         @Path("tvId") tvId: Int,
-        @Query("append_to_response") appendToResponse: String = "aggregate_credits,watch/providers",
+        @Query("append_to_response") appendToResponse: String = "aggregate_credits,watch/providers,reviews,recommendations,videos,content_ratings",
+        @Query("include_video_language") includeVideoLanguage: String = "en,null",
         @Query("language") language: String = "en-US"
     ): TmdbTvDetailDto
+
+    @GET("collection/{collectionId}")
+    suspend fun getCollectionDetail(
+        @Path("collectionId") collectionId: Int,
+        @Query("language") language: String = "en-US"
+    ): TmdbCollectionDetailDto
+
+    @GET("movie/{movieId}/reviews")
+    suspend fun getMovieReviews(
+        @Path("movieId") movieId: Int,
+        @Query("language") language: String = "en-US",
+        @Query("page") page: Int = 1
+    ): TmdbPagedResponseDto<TmdbReviewDto>
+
+    @GET("tv/{tvId}/reviews")
+    suspend fun getTvReviews(
+        @Path("tvId") tvId: Int,
+        @Query("language") language: String = "en-US",
+        @Query("page") page: Int = 1
+    ): TmdbPagedResponseDto<TmdbReviewDto>
 
     @GET("tv/{tvId}/season/{seasonNumber}")
     suspend fun getSeasonDetail(
@@ -132,6 +212,56 @@ interface TmdbApiService {
     ): TmdbPagedResponseDto<TmdbSearchResultDto>
 
     @Headers("Cache-Control: no-cache")
+    @GET("account/{accountId}/favorite/movies")
+    suspend fun getFavoriteMovies(
+        @Path("accountId") accountId: Int,
+        @Query("session_id") sessionId: String,
+        @Query("language") language: String = "en-US",
+        @Query("sort_by") sortBy: String = "created_at.desc",
+        @Query("page") page: Int = 1
+    ): TmdbPagedResponseDto<TmdbSearchResultDto>
+
+    @Headers("Cache-Control: no-cache")
+    @GET("account/{accountId}/favorite/tv")
+    suspend fun getFavoriteTv(
+        @Path("accountId") accountId: Int,
+        @Query("session_id") sessionId: String,
+        @Query("language") language: String = "en-US",
+        @Query("sort_by") sortBy: String = "created_at.desc",
+        @Query("page") page: Int = 1
+    ): TmdbPagedResponseDto<TmdbSearchResultDto>
+
+    @Headers("Cache-Control: no-cache")
+    @GET("account/{accountId}/rated/movies")
+    suspend fun getRatedMovies(
+        @Path("accountId") accountId: Int,
+        @Query("session_id") sessionId: String,
+        @Query("language") language: String = "en-US",
+        @Query("sort_by") sortBy: String = "created_at.desc",
+        @Query("page") page: Int = 1
+    ): TmdbPagedResponseDto<TmdbSearchResultDto>
+
+    @Headers("Cache-Control: no-cache")
+    @GET("account/{accountId}/rated/tv")
+    suspend fun getRatedTv(
+        @Path("accountId") accountId: Int,
+        @Query("session_id") sessionId: String,
+        @Query("language") language: String = "en-US",
+        @Query("sort_by") sortBy: String = "created_at.desc",
+        @Query("page") page: Int = 1
+    ): TmdbPagedResponseDto<TmdbSearchResultDto>
+
+    @Headers("Cache-Control: no-cache")
+    @GET("account/{accountId}/rated/tv/episodes")
+    suspend fun getRatedEpisodes(
+        @Path("accountId") accountId: Int,
+        @Query("session_id") sessionId: String,
+        @Query("language") language: String = "en-US",
+        @Query("sort_by") sortBy: String = "created_at.desc",
+        @Query("page") page: Int = 1
+    ): TmdbPagedResponseDto<TmdbRatedEpisodeDto>
+
+    @Headers("Cache-Control: no-cache")
     @GET("movie/{movieId}/account_states")
     suspend fun getMovieAccountStates(
         @Path("movieId") movieId: Int,
@@ -159,6 +289,13 @@ interface TmdbApiService {
         @Path("accountId") accountId: Int,
         @Query("session_id") sessionId: String,
         @Body body: TmdbWatchlistBodyDto
+    ): TmdbV4StatusResponseDto
+
+    @POST("account/{accountId}/favorite")
+    suspend fun setFavoriteStatus(
+        @Path("accountId") accountId: Int,
+        @Query("session_id") sessionId: String,
+        @Body body: TmdbFavoriteBodyDto
     ): TmdbV4StatusResponseDto
 
     // --- Ratings (Movies, TV Shows, and Episodes) ---

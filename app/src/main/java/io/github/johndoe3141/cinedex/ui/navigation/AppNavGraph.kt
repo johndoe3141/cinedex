@@ -31,10 +31,12 @@ import io.github.johndoe3141.cinedex.data.TmdbRepository
 import io.github.johndoe3141.cinedex.data.UserPreferences
 import io.github.johndoe3141.cinedex.data.auth.AuthUiState
 import io.github.johndoe3141.cinedex.model.MediaType
+import io.github.johndoe3141.cinedex.ui.detail.CollectionDetailScreen
 import io.github.johndoe3141.cinedex.ui.detail.EpisodeDetailScreen
 import io.github.johndoe3141.cinedex.ui.detail.FullCreditsScreen
 import io.github.johndoe3141.cinedex.ui.detail.PersonCreditsScreen
 import io.github.johndoe3141.cinedex.ui.detail.PersonDetailScreen
+import io.github.johndoe3141.cinedex.ui.detail.ReviewsScreen
 import io.github.johndoe3141.cinedex.ui.detail.SeasonDetailScreen
 import io.github.johndoe3141.cinedex.ui.detail.TitleDetailScreen
 import io.github.johndoe3141.cinedex.ui.lists.ListDetailScreen
@@ -148,6 +150,9 @@ fun TmdbApp(
                     onTitleClick = { titleId, mediaType ->
                         navController.navigate("title/${mediaType.name}/$titleId")
                     },
+                    onEpisodeClick = { tvId, seasonNumber, episodeNumber ->
+                        navController.navigate("tv/$tvId/season/$seasonNumber/episode/$episodeNumber")
+                    },
                     onHomeClick = navigateHome
                 )
             }
@@ -213,9 +218,58 @@ fun TmdbApp(
                     onFullCreditsClick = {
                         navController.navigate("title/${mediaType.name}/$id/credits")
                     },
+                    onAllReviewsClick = {
+                        navController.navigate("title/${mediaType.name}/$id/reviews")
+                    },
                     onSeasonClick = { seasonNumber ->
                         navController.navigate("tv/$id/season/$seasonNumber")
+                    },
+                    onTitleClick = { recId, recType ->
+                        navController.navigate("title/${recType.name}/$recId")
+                    },
+                    onCollectionClick = { collectionId ->
+                        navController.navigate("collection/$collectionId")
                     }
+                )
+            }
+
+            composable(
+                route = "collection/{collectionId}",
+                arguments = listOf(
+                    navArgument("collectionId") { type = NavType.IntType }
+                )
+            ) { entry ->
+                val collectionId = entry.arguments?.getInt("collectionId") ?: 0
+
+                CollectionDetailScreen(
+                    collectionId = collectionId,
+                    repository = repository,
+                    onBackClick = { navController.popBackStack() },
+                    onHomeClick = navigateHome,
+                    onTitleClick = { movieId, mediaType ->
+                        navController.navigate("title/${mediaType.name}/$movieId")
+                    }
+                )
+            }
+
+            composable(
+                route = "title/{mediaType}/{id}/reviews",
+                arguments = listOf(
+                    navArgument("mediaType") { type = NavType.StringType },
+                    navArgument("id") { type = NavType.IntType }
+                )
+            ) { entry ->
+                val mediaTypeName = entry.arguments?.getString("mediaType") ?: MediaType.MOVIE.name
+                val mediaType = runCatching { MediaType.valueOf(mediaTypeName) }
+                    .getOrDefault(MediaType.MOVIE)
+                val id = entry.arguments?.getInt("id") ?: 0
+
+                ReviewsScreen(
+                    titleId = id,
+                    mediaType = mediaType,
+                    repository = repository,
+                    onBackClick = { navController.popBackStack() },
+                    onHomeClick = navigateHome
                 )
             }
 

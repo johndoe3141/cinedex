@@ -36,6 +36,7 @@ data class TmdbSearchResultDto(
     @SerialName("release_date") val releaseDate: String? = null,
     @SerialName("first_air_date") val firstAirDate: String? = null,
     @SerialName("vote_average") val voteAverage: Double? = null,
+    val rating: Double? = null,
     @SerialName("known_for_department") val knownForDepartment: String? = null,
     @SerialName("known_for") val knownFor: List<TmdbKnownForDto> = emptyList()
 )
@@ -69,7 +70,12 @@ data class TmdbMovieDetailDto(
     val status: String? = null,
     val genres: List<TmdbGenreDto> = emptyList(),
     val credits: TmdbCreditsDto? = null,
-    @SerialName("watch/providers") val watchProviders: TmdbWatchProvidersResponseDto? = null
+    @SerialName("watch/providers") val watchProviders: TmdbWatchProvidersResponseDto? = null,
+    val reviews: TmdbPagedResponseDto<TmdbReviewDto>? = null,
+    val recommendations: TmdbPagedResponseDto<TmdbSearchResultDto>? = null,
+    val videos: TmdbVideosResponseDto? = null,
+    @SerialName("release_dates") val releaseDates: TmdbMovieReleaseDatesResponseDto? = null,
+    @SerialName("belongs_to_collection") val belongsToCollection: TmdbCollectionSummaryDto? = null
 )
 
 @Serializable
@@ -91,7 +97,11 @@ data class TmdbTvDetailDto(
     @SerialName("created_by") val createdBy: List<TmdbCreatorDto> = emptyList(),
     val seasons: List<TmdbSeasonSummaryDto> = emptyList(),
     @SerialName("aggregate_credits") val aggregateCredits: TmdbAggregateCreditsDto? = null,
-    @SerialName("watch/providers") val watchProviders: TmdbWatchProvidersResponseDto? = null
+    @SerialName("watch/providers") val watchProviders: TmdbWatchProvidersResponseDto? = null,
+    val reviews: TmdbPagedResponseDto<TmdbReviewDto>? = null,
+    val recommendations: TmdbPagedResponseDto<TmdbSearchResultDto>? = null,
+    val videos: TmdbVideosResponseDto? = null,
+    @SerialName("content_ratings") val contentRatings: TmdbTvContentRatingsResponseDto? = null
 )
 
 @Serializable
@@ -264,6 +274,103 @@ data class TmdbPersonCreditDto(
     @SerialName("vote_count") val voteCount: Int = 0
 )
 
+// --- TMDB Reviews & Rated Episodes DTOs ---
+
+@Serializable
+data class TmdbReviewDto(
+    val id: String,
+    val author: String = "",
+    @SerialName("author_details") val authorDetails: TmdbReviewAuthorDetailsDto? = null,
+    val content: String = "",
+    @SerialName("created_at") val createdAt: String? = null,
+    val url: String? = null
+)
+
+@Serializable
+data class TmdbReviewAuthorDetailsDto(
+    val name: String? = null,
+    val username: String? = null,
+    @SerialName("avatar_path") val avatarPath: String? = null,
+    val rating: Double? = null
+)
+
+@Serializable
+data class TmdbRatedEpisodeDto(
+    val id: Int,
+    @SerialName("show_id") val showId: Int,
+    @SerialName("season_number") val seasonNumber: Int = 0,
+    @SerialName("episode_number") val episodeNumber: Int = 0,
+    val name: String = "",
+    val overview: String? = null,
+    @SerialName("air_date") val airDate: String? = null,
+    @SerialName("still_path") val stillPath: String? = null,
+    @SerialName("vote_average") val voteAverage: Double? = null,
+    val rating: Double = 0.0
+)
+
+// --- TMDB Videos (Trailers), Certifications & Movie Collections DTOs ---
+
+@Serializable
+data class TmdbVideosResponseDto(
+    val results: List<TmdbVideoDto> = emptyList()
+)
+
+@Serializable
+data class TmdbVideoDto(
+    val id: String = "",
+    val key: String = "",
+    val name: String = "",
+    val site: String = "",
+    val type: String = "",
+    val official: Boolean = false
+)
+
+@Serializable
+data class TmdbMovieReleaseDatesResponseDto(
+    val results: List<TmdbCountryReleaseDatesDto> = emptyList()
+)
+
+@Serializable
+data class TmdbCountryReleaseDatesDto(
+    @SerialName("iso_3166_1") val iso31661: String = "",
+    @SerialName("release_dates") val releaseDates: List<TmdbReleaseDateEntryDto> = emptyList()
+)
+
+@Serializable
+data class TmdbReleaseDateEntryDto(
+    val certification: String = "",
+    val type: Int = 0
+)
+
+@Serializable
+data class TmdbTvContentRatingsResponseDto(
+    val results: List<TmdbTvContentRatingDto> = emptyList()
+)
+
+@Serializable
+data class TmdbTvContentRatingDto(
+    @SerialName("iso_3166_1") val iso31661: String = "",
+    val rating: String = ""
+)
+
+@Serializable
+data class TmdbCollectionSummaryDto(
+    val id: Int,
+    val name: String = "",
+    @SerialName("poster_path") val posterPath: String? = null,
+    @SerialName("backdrop_path") val backdropPath: String? = null
+)
+
+@Serializable
+data class TmdbCollectionDetailDto(
+    val id: Int,
+    val name: String = "",
+    val overview: String? = null,
+    @SerialName("poster_path") val posterPath: String? = null,
+    @SerialName("backdrop_path") val backdropPath: String? = null,
+    val parts: List<TmdbSearchResultDto> = emptyList()
+)
+
 // --- TMDB v4 Auth, Account & Lists DTOs ---
 
 @Serializable
@@ -403,6 +510,13 @@ data class TmdbWatchlistBodyDto(
     @SerialName("media_type") val mediaType: String,
     @SerialName("media_id") val mediaId: Int,
     val watchlist: Boolean
+)
+
+@Serializable
+data class TmdbFavoriteBodyDto(
+    @SerialName("media_type") val mediaType: String,
+    @SerialName("media_id") val mediaId: Int,
+    val favorite: Boolean
 )
 
 @Serializable

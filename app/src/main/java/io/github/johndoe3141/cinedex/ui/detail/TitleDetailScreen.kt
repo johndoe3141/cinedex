@@ -1,7 +1,11 @@
 package io.github.johndoe3141.cinedex.ui.detail
 
+import android.net.Uri
 import android.util.Log
+import androidx.browser.customtabs.CustomTabsIntent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +31,11 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BookmarkAdd
 import androidx.compose.material.icons.filled.BookmarkAdded
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarOutline
@@ -37,10 +45,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -58,24 +68,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.johndoe3141.cinedex.R
+import io.github.johndoe3141.cinedex.data.TmdbConfig
 import io.github.johndoe3141.cinedex.data.TmdbRepository
 import io.github.johndoe3141.cinedex.model.AuthState
+import io.github.johndoe3141.cinedex.model.CollectionSummary
 import io.github.johndoe3141.cinedex.model.CreditItem
 import io.github.johndoe3141.cinedex.model.MediaAccountState
 import io.github.johndoe3141.cinedex.model.MediaType
+import io.github.johndoe3141.cinedex.model.SearchResultItem
 import io.github.johndoe3141.cinedex.model.SeasonSummary
 import io.github.johndoe3141.cinedex.model.TitleDetail
 import io.github.johndoe3141.cinedex.model.UserList
+import io.github.johndoe3141.cinedex.model.VideoItem
 import io.github.johndoe3141.cinedex.model.WatchProviderItem
 import io.github.johndoe3141.cinedex.model.WatchProvidersInfo
 import io.github.johndoe3141.cinedex.ui.components.CineDexTopAppBar
@@ -101,16 +118,32 @@ fun TitleDetailScreen(
     onHomeClick: () -> Unit,
     onPersonClick: (Int) -> Unit,
     onFullCreditsClick: () -> Unit,
-    onSeasonClick: (Int) -> Unit
+    onAllReviewsClick: () -> Unit = {},
+    onSeasonClick: (Int) -> Unit,
+    onTitleClick: (id: Int, mediaType: MediaType) -> Unit = { _, _ -> },
+    onCollectionClick: (collectionId: Int) -> Unit = {}
 ) {
+    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
+    val openWebUrl: (String) -> Unit = { url ->
+        runCatching {
+            CustomTabsIntent.Builder()
+                .setShowTitle(true)
+                .build()
+                .launchUrl(context, Uri.parse(url))
+        }.onFailure {
+            runCatching { uriHandler.openUri(url) }
+        }
+    }
     var detail by remember { mutableStateOf<TitleDetail?>(null) }
     var isLoading by remember { mutableStateOf(true) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var retryCounter by remember { mutableIntStateOf(0) }
 
-    // State for Watchlist, Rating, and "Add to TMDB List"
+    // State for Watchlist, Favorite, Rating, and "Add to TMDB List"
     var accountState by remember { mutableStateOf(MediaAccountState()) }
     var isUpdatingWatchlist by remember { mutableStateOf(false) }
+    var isUpdatingFavorite by remember { mutableStateOf(false) }
     var showRatingDialog by remember { mutableStateOf(false) }
     var isSubmittingRating by remember { mutableStateOf(false) }
     var ratingError by remember { mutableStateOf<String?>(null) }
@@ -273,10 +306,29 @@ fun TitleDetailScreen(
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = "${item.releaseYear} • ${item.runtimeOrSeasons}",
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    if (!item.certification.isNullOrBlank()) {
+                                        Surface(
+                                            shape = MaterialTheme.shapes.extraSmall,
+                                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                                        ) {
+                                            Text(
+                                                text = item.certification,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.SemiBold,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = "${item.releaseYear} • ${item.runtimeOrSeasons}",
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
+                                }
                                 if (item.status.isNotBlank()) {
                                     Text(
                                         text = item.status,
@@ -438,6 +490,79 @@ fun TitleDetailScreen(
                                         Text(stringResource(R.string.action_rate), maxLines = 1)
                                     }
                                 }
+
+                                // Favorite (heart) toggle button
+                                val addedFavMsg = stringResource(R.string.snackbar_added_favorite)
+                                val removedFavMsg = stringResource(R.string.snackbar_removed_favorite)
+                                val favContentDesc = stringResource(
+                                    if (accountState.isFavorite) {
+                                        R.string.action_remove_favorite
+                                    } else {
+                                        R.string.action_favorite
+                                    }
+                                )
+                                val onFavoriteToggle: () -> Unit = {
+                                    if (authState is AuthState.SignedIn) {
+                                        val targetState = !accountState.isFavorite
+                                        coroutineScope.launch {
+                                            isUpdatingFavorite = true
+                                            try {
+                                                repository.setFavorite(titleId, mediaType, targetState)
+                                                accountState = accountState.copy(isFavorite = targetState)
+                                                snackbarHostState.showSnackbar(
+                                                    if (targetState) addedFavMsg else removedFavMsg
+                                                )
+                                            } catch (e: CancellationException) {
+                                                throw e
+                                            } catch (e: Exception) {
+                                                snackbarHostState.showSnackbar(
+                                                    e.localizedMessage ?: "Couldn't update Favorites."
+                                                )
+                                            } finally {
+                                                isUpdatingFavorite = false
+                                            }
+                                        }
+                                    } else {
+                                        showSignInPrompt = true
+                                    }
+                                }
+
+                                if (accountState.isFavorite) {
+                                    FilledTonalIconButton(
+                                        onClick = onFavoriteToggle,
+                                        enabled = !isUpdatingFavorite
+                                    ) {
+                                        if (isUpdatingFavorite) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(16.dp),
+                                                strokeWidth = 2.dp
+                                            )
+                                        } else {
+                                            Icon(
+                                                imageVector = Icons.Default.Favorite,
+                                                contentDescription = favContentDesc,
+                                                tint = MaterialTheme.colorScheme.primary
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    OutlinedIconButton(
+                                        onClick = onFavoriteToggle,
+                                        enabled = !isUpdatingFavorite
+                                    ) {
+                                        if (isUpdatingFavorite) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(16.dp),
+                                                strokeWidth = 2.dp
+                                            )
+                                        } else {
+                                            Icon(
+                                                imageVector = Icons.Default.FavoriteBorder,
+                                                contentDescription = favContentDesc
+                                            )
+                                        }
+                                    }
+                                }
                             }
 
                             Button(
@@ -463,6 +588,44 @@ fun TitleDetailScreen(
                             Text(stringResource(R.string.section_overview), style = MaterialTheme.typography.titleMedium)
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(item.overview, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+
+                    // Trailers & Videos horizontal strip
+                    if (item.videos.isNotEmpty()) {
+                        item {
+                            Column {
+                                Text(
+                                    text = stringResource(R.string.section_trailers_videos),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    itemsIndexed(
+                                        items = item.videos,
+                                        key = { idx, video -> "video-$idx-${video.id}" }
+                                    ) { _, video ->
+                                        VideoThumbnailCard(
+                                            video = video,
+                                            onClick = {
+                                                runCatching { uriHandler.openUri(video.youtubeUrl) }
+                                                    .onFailure { openWebUrl(video.youtubeUrl) }
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Movie Collection / Franchise banner
+                    val collection = item.collection
+                    if (collection != null) {
+                        item {
+                            CollectionBannerCard(
+                                collection = collection,
+                                onClick = { onCollectionClick(collection.id) }
+                            )
                         }
                     }
 
@@ -536,6 +699,106 @@ fun TitleDetailScreen(
                     // Live "Where to Watch" card powered by TMDB / JustWatch
                     item {
                         WatchProvidersCard(watchProviders = item.watchProviders)
+                    }
+
+                    // TMDB Reviews preview + Discussions link
+                    item {
+                        Text(
+                            text = if (item.totalReviewCount > 0) {
+                                stringResource(R.string.reviews_header_count, item.totalReviewCount)
+                            } else {
+                                stringResource(R.string.section_reviews)
+                            },
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+
+                    if (item.reviewsPreview.isEmpty()) {
+                        item {
+                            Card(modifier = Modifier.fillMaxWidth()) {
+                                Text(
+                                    text = stringResource(R.string.reviews_empty),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
+                        }
+                    } else {
+                        itemsIndexed(
+                            items = item.reviewsPreview,
+                            key = { idx, review -> "review-preview-$idx-${review.id}" }
+                        ) { _, review ->
+                            ReviewCard(review = review)
+                        }
+                    }
+
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (item.totalReviewCount > 0) {
+                                OutlinedButton(
+                                    onClick = onAllReviewsClick,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(stringResource(R.string.action_see_all_reviews, item.totalReviewCount))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                        contentDescription = null
+                                    )
+                                }
+                            }
+
+                            OutlinedButton(
+                                onClick = {
+                                    openWebUrl(
+                                        TmdbConfig.tmdbDiscussUrl(
+                                            id = titleId,
+                                            isMovie = mediaType == MediaType.MOVIE
+                                        )
+                                    )
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Forum,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(R.string.action_discussions_tmdb))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    // "More Like This" per-title recommendations carousel
+                    if (item.recommendations.isNotEmpty()) {
+                        item {
+                            Column {
+                                Text(
+                                    text = stringResource(R.string.section_more_like_this),
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    itemsIndexed(
+                                        items = item.recommendations,
+                                        key = { idx, rec -> "rec-$idx-${rec.mediaType.name}-${rec.id}" }
+                                    ) { _, rec ->
+                                        RecommendationPosterCard(
+                                            item = rec,
+                                            onClick = { onTitleClick(rec.id, rec.mediaType) }
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -897,6 +1160,168 @@ private fun ProviderRowGroup(
                         overflow = TextOverflow.Ellipsis,
                         textAlign = TextAlign.Center
                     )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun VideoThumbnailCard(
+    video: VideoItem,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .width(224.dp)
+            .clickable(onClick = onClick)
+    ) {
+        Column {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(126.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                AsyncImage(
+                    model = video.thumbnailUrl,
+                    contentDescription = video.name,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                // Dark scrim + crimson play circle overlay
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.25f))
+                )
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.92f),
+                    modifier = Modifier.size(44.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = stringResource(R.string.action_watch_trailer),
+                            tint = Color.White,
+                            modifier = Modifier.size(26.dp)
+                        )
+                    }
+                }
+            }
+            Column(modifier = Modifier.padding(10.dp)) {
+                Text(
+                    text = video.type,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = video.name,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CollectionBannerCard(
+    collection: CollectionSummary,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            MediaThumbnail(
+                imageUrl = collection.posterUrl ?: collection.backdropUrl,
+                mediaType = MediaType.MOVIE,
+                contentDescription = collection.name,
+                modifier = Modifier.size(width = 52.dp, height = 76.dp),
+                shape = MaterialTheme.shapes.small
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.collection_part_of_label),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = collection.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.collection_view_all),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun RecommendationPosterCard(
+    item: SearchResultItem,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .width(126.dp)
+            .clickable(onClick = onClick)
+    ) {
+        Column {
+            MediaThumbnail(
+                imageUrl = item.imageUrl,
+                mediaType = item.mediaType,
+                contentDescription = item.title,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(182.dp),
+                shape = MaterialTheme.shapes.small
+            )
+            Column(modifier = Modifier.padding(8.dp)) {
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (item.rating != null) {
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text(
+                            text = String.format(Locale.US, "%.1f", item.rating),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }

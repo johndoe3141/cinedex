@@ -13,9 +13,10 @@
 ## Features
 
 - **Search & Discovery**
-  - Browse daily trending titles or search across **Movies**, **TV Shows**, and **People** with debounced queries, category filters, and infinite-scroll pagination.
-- **Movies, TV Shows, Seasons & Episodes**
-  - View posters, backdrops, ratings, release info, genres, overviews, top cast & crew, and dedicated **Full Cast & Crew** screens grouped by department.
+  - Switch between curated TMDB feeds (**Trending**, **Popular**, **Top Rated**, **Now Playing**, **Upcoming**, **Airing Today**, and **On The Air**) or search across **Movies**, **TV Shows**, and **People** with debounced queries, category filters, and infinite-scroll pagination.
+- **Movies, TV Shows, Seasons, Episodes & Collections**
+  - View posters, backdrops, regional age ratings (`PG-13`, `TV-MA`, etc.), scores, genres, overviews, **Trailers & Videos**, **Reviews** (with full paginated review views & TMDB Discussions links), **More Like This** recommendations, and **Full Cast & Crew** grouped by department.
+  - Explore complete **Movie Collections / Franchises** in chronological release order.
   - Drill into individual **TV Seasons** and **Episode** detail screens, including episode stills, ratings, and full episode credits.
 - **Cast & Crew Profiles**
   - Explore person biographies (with expandable long bios), scrollable **Known For** carousels, and complete filmographies.
@@ -24,8 +25,8 @@
 - **TMDB Account Sync**
   - Sign in to your own TMDB account via TMDB v4 web approval (Chrome Custom Tabs + `cinedex://auth/callback`).
   - **Custom Lists:** View, create, edit, delete, and add/remove movies and TV shows.
-  - **Watchlist:** View and toggle titles on your TMDB Watchlist.
-  - **Ratings:** Rate and update scores (0.5–10.0) for movies, TV shows, and individual episodes.
+  - **Watchlist & Favorites:** View and toggle titles on your TMDB Watchlist and Favorites.
+  - **Ratings & For You:** Rate movies, TV shows, and individual episodes (0.5–10.0), browse all of your rated titles & episodes, and discover personalized **For You** TMDB recommendations.
   - Tokens are encrypted at rest with **Android Keystore (AES-256-GCM)** and excluded from cloud/device backups.
 - **Themes, Localization & Privacy**
   - **Material 3** Light, Dark, and System themes.
@@ -35,6 +36,15 @@
   - **Zero ads, zero analytics, and zero third-party tracking.**
 - **Hardened API Architecture**
   - Supports an optional self-hosted reverse proxy (`TMDB_PROXY_BASE_URL`) so release builds ship with no embedded TMDB API token.
+
+---
+
+## Planned Features
+
+- **Discover by Genre & Streaming Service** — Filter movies and TV shows by genre, release year, minimum rating, and regional streaming providers via TMDB's `/discover` endpoints.
+- **External Links** — Quick links from movies, TV shows, and people to IMDb, official websites, and social profiles (`external_ids`).
+- **Photo Galleries** — Swipeable full-screen galleries for posters, backdrops, episode stills, and actor headshots.
+- **Custom List Item Notes** — Attach and view personal comments on individual items inside TMDB v4 custom lists.
 
 ---
 

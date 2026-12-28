@@ -110,4 +110,50 @@
     <string name="theme_light_desc">Usar sempre o tema claro</string>
     <string name="theme_dark">Escuro</string>
     <string name="theme_dark_desc">Usar sempre o tema escuro</string>
+
+    <!-- Reviews & Personal Ratings -->
+    <string name="section_reviews">Críticas</string>
+    <string name="reviews_header_count">Críticas (%1$d)</string>
+    <string name="reviews_empty">Ainda não há críticas no TMDB.</string>
+    <string name="reviews_screen_title">Críticas</string>
+    <string name="action_see_all_reviews">Ver todas as críticas (%1$d)</string>
+    <string name="action_discussions_tmdb">Discussões no TMDB</string>
+    <string name="action_write_review_tmdb">Escrever crítica</string>
+    <string name="review_rating_badge">%1$s / 10</string>
+    <string name="lists_tab_ratings">Notas (%1$d)</string>
+    <string name="filter_episodes">Episódios</string>
+    <string name="lists_empty_ratings_title">Nenhuma avaliação ainda</string>
+    <string name="lists_empty_ratings_body">Toque em \"Avaliar\" em qualquer filme, série ou episódio para ver suas notas aqui.</string>
+
+    <!-- Favorites -->
+    <string name="action_favorite">Adicionar aos favoritos</string>
+    <string name="action_remove_favorite">Remover dos favoritos</string>
+    <string name="snackbar_added_favorite">Adicionado aos favoritos</string>
+    <string name="snackbar_removed_favorite">Removido dos favoritos</string>
+    <string name="lists_tab_favorites">Favoritos (%1$d)</string>
+    <string name="lists_empty_favorites_title">Nenhum favorito ainda</string>
+    <string name="lists_empty_favorites_body">Toque no ícone de coração em qualquer filme ou série para salvar nos seus favoritos do TMDB.</string>
+
+    <!-- Recommendations -->
+    <string name="section_more_like_this">Títulos semelhantes</string>
+    <string name="lists_tab_for_you">Para você</string>
+    <string name="lists_empty_for_you_title">Ainda sem recomendações</string>
+    <string name="lists_empty_for_you_body">Favorite ou avalie alguns filmes e séries no TMDB para ver recomendações personalizadas aqui.</string>
+
+    <!-- Curated Browse Feeds -->
+    <string name="browse_feed_select">Alterar lista</string>
+    <string name="feed_popular">Populares</string>
+    <string name="feed_top_rated">Mais bem avaliados</string>
+    <string name="feed_now_playing">Em cartaz</string>
+    <string name="feed_upcoming">Em breve</string>
+    <string name="feed_airing_today">Exibidos hoje</string>
+    <string name="feed_on_the_air">No ar</string>
+
+    <!-- Trailers & Collections -->
+    <string name="section_trailers_videos">Trailers e vídeos</string>
+    <string name="action_watch_trailer">Assistir ao trailer</string>
+    <string name="collection_screen_title">Coleção</string>
+    <string name="collection_part_of_label">Parte da coleção</string>
+    <string name="collection_view_all">Ver todos os filmes desta coleção</string>
+    <string name="collection_movies_header">Filmes (%1$d)</string>
 </resources>

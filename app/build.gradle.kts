@@ -36,8 +36,8 @@ android {
         applicationId = "io.github.johndoe3141.cinedex"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.1"
+        versionCode = 4
+        versionName = "1.0.2"
 
         // Exposes optional direct token OR Cloudflare Worker proxy URL to Kotlin code.
         // For public releases, set TMDB_PROXY_BASE_URL and omit TMDB_READ_ACCESS_TOKEN.

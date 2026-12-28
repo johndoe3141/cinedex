@@ -110,4 +110,50 @@
     <string name="theme_light_desc">常にライトテーマを使用する</string>
     <string name="theme_dark">ダーク</string>
     <string name="theme_dark_desc">常にダークテーマを使用する</string>
+
+    <!-- Reviews & Personal Ratings -->
+    <string name="section_reviews">レビュー</string>
+    <string name="reviews_header_count">レビュー (%1$d)</string>
+    <string name="reviews_empty">TMDBにまだレビューがありません。</string>
+    <string name="reviews_screen_title">レビュー</string>
+    <string name="action_see_all_reviews">すべてのレビューを見る (%1$d)</string>
+    <string name="action_discussions_tmdb">TMDBでディスカッションを見る</string>
+    <string name="action_write_review_tmdb">レビューを書く</string>
+    <string name="review_rating_badge">%1$s / 10</string>
+    <string name="lists_tab_ratings">評価 (%1$d)</string>
+    <string name="filter_episodes">エピソード</string>
+    <string name="lists_empty_ratings_title">まだ評価がありません</string>
+    <string name="lists_empty_ratings_body">映画、テレビ番組、またはエピソードで「評価」をタップすると、ここに自分の評価が表示されます。</string>
+
+    <!-- Favorites -->
+    <string name="action_favorite">お気に入りに追加</string>
+    <string name="action_remove_favorite">お気に入りから削除</string>
+    <string name="snackbar_added_favorite">お気に入りに追加しました</string>
+    <string name="snackbar_removed_favorite">お気に入りから削除しました</string>
+    <string name="lists_tab_favorites">お気に入り (%1$d)</string>
+    <string name="lists_empty_favorites_title">お気に入りはまだありません</string>
+    <string name="lists_empty_favorites_body">映画やテレビ番組のハートボタンをタップすると、TMDBのお気に入りに保存できます。</string>
+
+    <!-- Recommendations -->
+    <string name="section_more_like_this">関連作品</string>
+    <string name="lists_tab_for_you">おすすめ</string>
+    <string name="lists_empty_for_you_title">おすすめはまだありません</string>
+    <string name="lists_empty_for_you_body">TMDBで映画やテレビ番組をお気に入り登録または評価すると、パーソナライズされたおすすめがここに表示されます。</string>
+
+    <!-- Curated Browse Feeds -->
+    <string name="browse_feed_select">リストを切り替え</string>
+    <string name="feed_popular">人気</string>
+    <string name="feed_top_rated">高評価</string>
+    <string name="feed_now_playing">上映中</string>
+    <string name="feed_upcoming">公開予定</string>
+    <string name="feed_airing_today">本日放送</string>
+    <string name="feed_on_the_air">放送中</string>
+
+    <!-- Trailers & Collections -->
+    <string name="section_trailers_videos">予告編・動画</string>
+    <string name="action_watch_trailer">予告編を見る</string>
+    <string name="collection_screen_title">コレクション</string>
+    <string name="collection_part_of_label">シリーズ作品</string>
+    <string name="collection_view_all">このコレクションの全作品を見る</string>
+    <string name="collection_movies_header">映画 (%1$d)</string>
 </resources>

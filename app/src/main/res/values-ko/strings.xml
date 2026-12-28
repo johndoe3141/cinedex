@@ -69,7 +69,7 @@
 
     <!-- Lists & Watchlist -->
     <string name="lists_screen_title">내 TMDB 목록</string>
-    <string name="lists_tab_custom">내 목록 (%1$d)</string>
+    <string name="lists_tab_custom">목록 (%1$d)</string>
     <string name="lists_tab_watchlist">관심 목록 (%1$d)</string>
     <string name="lists_new_button">새 목록</string>
     <string name="lists_sign_in_title">TMDB 로그인</string>
@@ -110,4 +110,50 @@
     <string name="theme_light_desc">항상 밝은 테마 사용</string>
     <string name="theme_dark">다크</string>
     <string name="theme_dark_desc">항상 어두운 테마 사용</string>
+
+    <!-- Reviews & Personal Ratings -->
+    <string name="section_reviews">리뷰</string>
+    <string name="reviews_header_count">리뷰 (%1$d)</string>
+    <string name="reviews_empty">TMDB에 아직 리뷰가 없습니다.</string>
+    <string name="reviews_screen_title">리뷰</string>
+    <string name="action_see_all_reviews">모든 리뷰 보기 (%1$d)</string>
+    <string name="action_discussions_tmdb">TMDB 토론 보기</string>
+    <string name="action_write_review_tmdb">리뷰 작성</string>
+    <string name="review_rating_badge">%1$s / 10</string>
+    <string name="lists_tab_ratings">평점 (%1$d)</string>
+    <string name="filter_episodes">에피소드</string>
+    <string name="lists_empty_ratings_title">아직 남긴 평점이 없습니다</string>
+    <string name="lists_empty_ratings_body">영화, TV 프로그램 또는 에피소드에서 \"평가하기\"를 탭하면 내 평점이 여기에 표시됩니다.</string>
+
+    <!-- Favorites -->
+    <string name="action_favorite">즐겨찾기에 추가</string>
+    <string name="action_remove_favorite">즐겨찾기에서 제거</string>
+    <string name="snackbar_added_favorite">즐겨찾기에 추가됨</string>
+    <string name="snackbar_removed_favorite">즐겨찾기에서 제거됨</string>
+    <string name="lists_tab_favorites">즐겨찾기 (%1$d)</string>
+    <string name="lists_empty_favorites_title">즐겨찾기가 비어 있습니다</string>
+    <string name="lists_empty_favorites_body">영화 또는 TV 프로그램에서 하트 버튼을 탭하면 TMDB 즐겨찾기에 저장됩니다.</string>
+
+    <!-- Recommendations -->
+    <string name="section_more_like_this">비슷한 작품</string>
+    <string name="lists_tab_for_you">추천</string>
+    <string name="lists_empty_for_you_title">추천 작품이 아직 없습니다</string>
+    <string name="lists_empty_for_you_body">TMDB에서 영화나 TV 프로그램을 즐겨찾기하거나 평가하면 맞춤 추천이 여기에 표시됩니다.</string>
+
+    <!-- Curated Browse Feeds -->
+    <string name="browse_feed_select">목록 변경</string>
+    <string name="feed_popular">인기</string>
+    <string name="feed_top_rated">높은 평점</string>
+    <string name="feed_now_playing">현재 상영 중</string>
+    <string name="feed_upcoming">개봉 예정</string>
+    <string name="feed_airing_today">오늘 방영</string>
+    <string name="feed_on_the_air">방영 중</string>
+
+    <!-- Trailers & Collections -->
+    <string name="section_trailers_videos">예고편 및 동영상</string>
+    <string name="action_watch_trailer">예고편 보기</string>
+    <string name="collection_screen_title">컬렉션</string>
+    <string name="collection_part_of_label">시리즈 컬렉션</string>
+    <string name="collection_view_all">이 컬렉션의 모든 영화 보기</string>
+    <string name="collection_movies_header">영화 (%1$d)</string>
 </resources>

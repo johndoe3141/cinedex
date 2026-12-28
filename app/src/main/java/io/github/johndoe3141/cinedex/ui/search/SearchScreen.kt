@@ -19,12 +19,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -36,9 +40,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -46,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.johndoe3141.cinedex.R
 import io.github.johndoe3141.cinedex.data.FakeTmdbRepository
+import io.github.johndoe3141.cinedex.model.BrowseFeed
 import io.github.johndoe3141.cinedex.model.MediaType
 import io.github.johndoe3141.cinedex.model.SearchFilter
 import io.github.johndoe3141.cinedex.model.SearchResultItem
@@ -68,6 +77,7 @@ fun SearchScreen(
         uiState = uiState,
         onQueryChange = viewModel::onQueryChange,
         onFilterChange = viewModel::onFilterChange,
+        onBrowseFeedChange = viewModel::onBrowseFeedChange,
         onRetry = viewModel::retry,
         onLoadMore = viewModel::loadNextPage,
         onResultClick = onResultClick,
@@ -84,6 +94,7 @@ private fun SearchScreenContent(
     uiState: SearchUiState,
     onQueryChange: (String) -> Unit,
     onFilterChange: (SearchFilter) -> Unit,
+    onBrowseFeedChange: (BrowseFeed) -> Unit,
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
     onResultClick: (SearchResultItem) -> Unit,
@@ -144,6 +155,77 @@ private fun SearchScreenContent(
             Spacer(modifier = Modifier.height(8.dp))
         }
 
+        // Section header: interactive feed dropdown when browsing, static label when searching
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (uiState.isShowingTrending) {
+                var feedMenuExpanded by remember { mutableStateOf(false) }
+                val availableFeeds = remember(uiState.selectedFilter) {
+                    BrowseFeed.availableFor(uiState.selectedFilter)
+                }
+
+                Box {
+                    Row(
+                        modifier = Modifier
+                            .clip(MaterialTheme.shapes.small)
+                            .clickable { feedMenuExpanded = true }
+                            .padding(vertical = 4.dp, horizontal = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = browseFeedLabel(uiState.selectedBrowseFeed),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Icon(
+                            imageVector = Icons.Default.ArrowDropDown,
+                            contentDescription = stringResource(R.string.browse_feed_select),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+
+                    DropdownMenu(
+                        expanded = feedMenuExpanded,
+                        onDismissRequest = { feedMenuExpanded = false }
+                    ) {
+                        availableFeeds.forEach { feed ->
+                            val isSelected = feed == uiState.selectedBrowseFeed
+                            DropdownMenuItem(
+                                text = { Text(browseFeedLabel(feed)) },
+                                trailingIcon = if (isSelected) {
+                                    {
+                                        Icon(
+                                            imageVector = Icons.Default.Check,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                                onClick = {
+                                    feedMenuExpanded = false
+                                    onBrowseFeedChange(feed)
+                                }
+                            )
+                        }
+                    }
+                }
+            } else {
+                Text(
+                    text = stringResource(R.string.search_results_header),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(vertical = 4.dp)
+                )
+            }
+        }
+
         when {
             uiState.errorMessage != null -> {
                 Column(
@@ -194,6 +276,11 @@ private fun SearchScreenContent(
             else -> {
                 val listState = rememberLazyListState()
 
+                // Scroll back to the top whenever the user switches category, feed, or query
+                LaunchedEffect(uiState.selectedFilter, uiState.selectedBrowseFeed, uiState.query) {
+                    listState.scrollToItem(0)
+                }
+
                 // Trigger pagination automatically when the user scrolls within 4 items of the bottom
                 LaunchedEffect(listState, uiState.results.size, uiState.hasMorePages) {
                     snapshotFlow {
@@ -208,20 +295,9 @@ private fun SearchScreenContent(
 
                 LazyColumn(
                     state = listState,
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    item {
-                        Text(
-                            text = if (uiState.isShowingTrending) {
-                                stringResource(R.string.search_trending_header)
-                            } else {
-                                stringResource(R.string.search_results_header)
-                            },
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
                     items(
                         items = uiState.results,
                         key = { "${it.mediaType.name}-${it.id}" }
@@ -250,6 +326,17 @@ private fun SearchScreenContent(
             }
         }
     }
+}
+
+@Composable
+private fun browseFeedLabel(feed: BrowseFeed): String = when (feed) {
+    BrowseFeed.TRENDING -> stringResource(R.string.search_trending_header)
+    BrowseFeed.POPULAR -> stringResource(R.string.feed_popular)
+    BrowseFeed.TOP_RATED -> stringResource(R.string.feed_top_rated)
+    BrowseFeed.NOW_PLAYING -> stringResource(R.string.feed_now_playing)
+    BrowseFeed.UPCOMING -> stringResource(R.string.feed_upcoming)
+    BrowseFeed.AIRING_TODAY -> stringResource(R.string.feed_airing_today)
+    BrowseFeed.ON_THE_AIR -> stringResource(R.string.feed_on_the_air)
 }
 
 @Composable

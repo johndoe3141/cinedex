@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import io.github.johndoe3141.cinedex.data.AppSettings
 import io.github.johndoe3141.cinedex.data.TmdbRepository
+import io.github.johndoe3141.cinedex.model.BrowseFeed
 import io.github.johndoe3141.cinedex.model.SearchFilter
 import io.github.johndoe3141.cinedex.model.SearchResultItem
 import kotlinx.coroutines.CancellationException
@@ -27,6 +28,7 @@ import kotlinx.coroutines.launch
 data class SearchUiState(
     val query: String = "",
     val selectedFilter: SearchFilter = SearchFilter.ALL,
+    val selectedBrowseFeed: BrowseFeed = BrowseFeed.TRENDING,
     val results: List<SearchResultItem> = emptyList(),
     val currentPage: Int = 1,
     val totalPages: Int = 1,
@@ -74,7 +76,19 @@ class SearchViewModel(
 
     fun onFilterChange(newFilter: SearchFilter) {
         if (_uiState.value.selectedFilter == newFilter) return
-        _uiState.update { it.copy(selectedFilter = newFilter) }
+        val allowedFeeds = BrowseFeed.availableFor(newFilter)
+        val nextFeed = if (_uiState.value.selectedBrowseFeed in allowedFeeds) {
+            _uiState.value.selectedBrowseFeed
+        } else {
+            BrowseFeed.TRENDING
+        }
+        _uiState.update { it.copy(selectedFilter = newFilter, selectedBrowseFeed = nextFeed) }
+        runSearch(debounceMs = 0L)
+    }
+
+    fun onBrowseFeedChange(newFeed: BrowseFeed) {
+        if (_uiState.value.selectedBrowseFeed == newFeed) return
+        _uiState.update { it.copy(selectedBrowseFeed = newFeed) }
         runSearch(debounceMs = 0L)
     }
 
@@ -92,15 +106,16 @@ class SearchViewModel(
         val nextPage = state.currentPage + 1
         val query = state.query
         val filter = state.selectedFilter
+        val feed = state.selectedBrowseFeed
 
         loadMoreJob?.cancel()
         loadMoreJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoadingMore = true) }
             try {
-                val paged = repository.search(query, filter, page = nextPage)
+                val paged = repository.search(query, filter, page = nextPage, browseFeed = feed)
                 _uiState.update { current ->
-                    // Ignore stale pagination responses if query/filter changed mid-flight
-                    if (current.query != query || current.selectedFilter != filter) {
+                    // Ignore stale pagination responses if query/filter/feed changed mid-flight
+                    if (current.query != query || current.selectedFilter != filter || current.selectedBrowseFeed != feed) {
                         current.copy(isLoadingMore = false)
                     } else {
                         val merged = (current.results + paged.items)
@@ -127,6 +142,7 @@ class SearchViewModel(
         loadMoreJob?.cancel()
         val currentQuery = _uiState.value.query
         val currentFilter = _uiState.value.selectedFilter
+        val currentFeed = _uiState.value.selectedBrowseFeed
 
         searchJob = viewModelScope.launch {
             if (debounceMs > 0L) {
@@ -134,7 +150,7 @@ class SearchViewModel(
             }
             _uiState.update { it.copy(isLoading = true, isLoadingMore = false, errorMessage = null) }
             try {
-                val paged = repository.search(currentQuery, currentFilter, page = 1)
+                val paged = repository.search(currentQuery, currentFilter, page = 1, browseFeed = currentFeed)
                 _uiState.update {
                     it.copy(
                         results = paged.items,

@@ -56,4 +56,23 @@ object TmdbConfig {
 
     fun logoUrl(path: String?, size: String = "w92"): String? =
         path?.takeIf { it.isNotBlank() }?.let { "$IMAGE_BASE_URL$size$it" }
+
+    /**
+     * Resolves TMDB review author avatar paths.
+     * TMDB occasionally prefixes external Gravatar URLs with a leading slash (e.g. "/https://...").
+     */
+    fun avatarUrl(path: String?): String? {
+        val trimmed = path?.trim()?.takeIf { it.isNotBlank() } ?: return null
+        return when {
+            trimmed.startsWith("/https://") || trimmed.startsWith("/http://") -> trimmed.removePrefix("/")
+            trimmed.startsWith("https://") || trimmed.startsWith("http://") -> trimmed
+            else -> "${IMAGE_BASE_URL}w185$trimmed"
+        }
+    }
+
+    fun tmdbDiscussUrl(id: Int, isMovie: Boolean): String =
+        "https://www.themoviedb.org/${if (isMovie) "movie" else "tv"}/$id/discuss"
+
+    fun tmdbReviewsUrl(id: Int, isMovie: Boolean): String =
+        "https://www.themoviedb.org/${if (isMovie) "movie" else "tv"}/$id/reviews"
 }

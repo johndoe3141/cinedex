@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BookmarkRemove
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Refresh
@@ -38,10 +39,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -66,12 +69,16 @@ import io.github.johndoe3141.cinedex.data.TmdbRepository
 import io.github.johndoe3141.cinedex.data.auth.AuthUiState
 import io.github.johndoe3141.cinedex.model.AuthState
 import io.github.johndoe3141.cinedex.model.MediaType
+import io.github.johndoe3141.cinedex.model.RatedItem
+import io.github.johndoe3141.cinedex.model.RatedItemType
 import io.github.johndoe3141.cinedex.model.SearchResultItem
 import io.github.johndoe3141.cinedex.model.UserList
 import io.github.johndoe3141.cinedex.ui.components.CineDexTopAppBar
 import io.github.johndoe3141.cinedex.ui.components.MediaThumbnail
 import io.github.johndoe3141.cinedex.ui.theme.CineDexTheme
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -81,8 +88,15 @@ private enum class WatchlistFilter(val label: String) {
     TV("TV Shows")
 }
 
+private enum class RatingsFilter {
+    ALL,
+    MOVIES,
+    TV,
+    EPISODES
+}
+
 /**
- * Displays the user's TMDB sign-in status, their TMDB Watchlist, and their custom v4 Lists.
+ * Displays the user's TMDB sign-in status, custom v4 Lists, TMDB Watchlist, and personal Ratings.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,17 +108,25 @@ fun ListsScreen(
     onSignOutClick: () -> Unit,
     onListClick: (listId: Int) -> Unit,
     onTitleClick: (id: Int, mediaType: MediaType) -> Unit,
+    onEpisodeClick: (tvId: Int, seasonNumber: Int, episodeNumber: Int) -> Unit = { _, _, _ -> },
     onHomeClick: () -> Unit = {}
 ) {
-    var selectedTabIndex by remember { mutableIntStateOf(0) } // 0 = Custom Lists, 1 = Watchlist
+    var selectedTabIndex by remember { mutableIntStateOf(0) } // 0 = Lists, 1 = Watchlist, 2 = Favorites, 3 = Ratings, 4 = For You
     var watchlistFilter by remember { mutableStateOf(WatchlistFilter.ALL) }
+    var favoritesFilter by remember { mutableStateOf(WatchlistFilter.ALL) }
+    var ratingsFilter by remember { mutableStateOf(RatingsFilter.ALL) }
+    var recsFilter by remember { mutableStateOf(WatchlistFilter.ALL) }
 
     var lists by remember { mutableStateOf<List<UserList>>(emptyList()) }
     var watchlist by remember { mutableStateOf<List<SearchResultItem>>(emptyList()) }
+    var favorites by remember { mutableStateOf<List<SearchResultItem>>(emptyList()) }
+    var ratedItems by remember { mutableStateOf<List<RatedItem>>(emptyList()) }
+    var recommendations by remember { mutableStateOf<List<SearchResultItem>>(emptyList()) }
     var isLoadingData by remember { mutableStateOf(false) }
     var dataError by remember { mutableStateOf<String?>(null) }
     var refreshCounter by remember { mutableIntStateOf(0) }
     var removingWatchlistKey by remember { mutableStateOf<String?>(null) }
+    var removingFavoriteKey by remember { mutableStateOf<String?>(null) }
 
     var showCreateDialog by remember { mutableStateOf(false) }
     var isCreatingList by remember { mutableStateOf(false) }
@@ -115,7 +137,7 @@ fun ListsScreen(
 
     val authState = authUiState.authState
 
-    // Refresh when returning from ListDetailScreen or TitleDetailScreen
+    // Refresh when returning from ListDetailScreen, TitleDetailScreen, or EpisodeDetailScreen
     LifecycleResumeEffect(authState) {
         if (authState is AuthState.SignedIn) {
             refreshCounter++
@@ -128,8 +150,18 @@ fun ListsScreen(
             isLoadingData = true
             dataError = null
             try {
-                lists = repository.getUserLists()
-                watchlist = repository.getWatchlist()
+                coroutineScope {
+                    val listsDeferred = async { repository.getUserLists() }
+                    val watchlistDeferred = async { repository.getWatchlist() }
+                    val favoritesDeferred = async { repository.getFavorites() }
+                    val ratingsDeferred = async { repository.getRatedItems() }
+                    val recsDeferred = async { repository.getPersonalRecommendations() }
+                    lists = listsDeferred.await()
+                    watchlist = watchlistDeferred.await()
+                    favorites = favoritesDeferred.await()
+                    ratedItems = ratingsDeferred.await()
+                    recommendations = recsDeferred.await()
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -140,6 +172,9 @@ fun ListsScreen(
         } else {
             lists = emptyList()
             watchlist = emptyList()
+            favorites = emptyList()
+            ratedItems = emptyList()
+            recommendations = emptyList()
             dataError = null
             isLoadingData = false
         }
@@ -291,21 +326,69 @@ fun ListsScreen(
                         }
                     }
 
-                    PrimaryTabRow(selectedTabIndex = selectedTabIndex) {
+                    PrimaryScrollableTabRow(
+                        selectedTabIndex = selectedTabIndex,
+                        edgePadding = 16.dp
+                    ) {
                         Tab(
                             selected = selectedTabIndex == 0,
                             onClick = { selectedTabIndex = 0 },
-                            text = { Text(stringResource(R.string.lists_tab_custom, lists.size)) }
+                            text = {
+                                Text(
+                                    text = stringResource(R.string.lists_tab_custom, lists.size),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         )
                         Tab(
                             selected = selectedTabIndex == 1,
                             onClick = { selectedTabIndex = 1 },
-                            text = { Text(stringResource(R.string.lists_tab_watchlist, watchlist.size)) }
+                            text = {
+                                Text(
+                                    text = stringResource(R.string.lists_tab_watchlist, watchlist.size),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        )
+                        Tab(
+                            selected = selectedTabIndex == 2,
+                            onClick = { selectedTabIndex = 2 },
+                            text = {
+                                Text(
+                                    text = stringResource(R.string.lists_tab_favorites, favorites.size),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        )
+                        Tab(
+                            selected = selectedTabIndex == 3,
+                            onClick = { selectedTabIndex = 3 },
+                            text = {
+                                Text(
+                                    text = stringResource(R.string.lists_tab_ratings, ratedItems.size),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        )
+                        Tab(
+                            selected = selectedTabIndex == 4,
+                            onClick = { selectedTabIndex = 4 },
+                            text = {
+                                Text(
+                                    text = stringResource(R.string.lists_tab_for_you),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         )
                     }
 
                     when {
-                        isLoadingData && lists.isEmpty() && watchlist.isEmpty() -> {
+                        isLoadingData && lists.isEmpty() && watchlist.isEmpty() && favorites.isEmpty() && ratedItems.isEmpty() && recommendations.isEmpty() -> {
                             Box(
                                 modifier = Modifier.fillMaxSize(),
                                 contentAlignment = Alignment.Center
@@ -421,7 +504,7 @@ fun ListsScreen(
                             }
                         }
 
-                        else -> {
+                        selectedTabIndex == 1 -> {
                             // --- Tab 1: TMDB Watchlist ---
                             val filteredWatchlist = remember(watchlist, watchlistFilter) {
                                 when (watchlistFilter) {
@@ -512,6 +595,251 @@ fun ListsScreen(
                                 }
                             }
                         }
+
+                        selectedTabIndex == 2 -> {
+                            // --- Tab 2: TMDB Favorites ---
+                            val filteredFavorites = remember(favorites, favoritesFilter) {
+                                when (favoritesFilter) {
+                                    WatchlistFilter.ALL -> favorites
+                                    WatchlistFilter.MOVIES -> favorites.filter { it.mediaType == MediaType.MOVIE }
+                                    WatchlistFilter.TV -> favorites.filter { it.mediaType == MediaType.TV }
+                                }
+                            }
+                            val removedFavSnackbar = stringResource(R.string.snackbar_removed_favorite)
+
+                            Column(modifier = Modifier.fillMaxSize()) {
+                                LazyRow(
+                                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    items(WatchlistFilter.entries) { filter ->
+                                        val label = when (filter) {
+                                            WatchlistFilter.ALL -> stringResource(R.string.filter_all)
+                                            WatchlistFilter.MOVIES -> stringResource(R.string.filter_movies)
+                                            WatchlistFilter.TV -> stringResource(R.string.filter_tv_shows)
+                                        }
+                                        FilterChip(
+                                            selected = favoritesFilter == filter,
+                                            onClick = { favoritesFilter = filter },
+                                            label = { Text(label) }
+                                        )
+                                    }
+                                }
+
+                                if (filteredFavorites.isEmpty()) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .padding(32.dp),
+                                        verticalArrangement = Arrangement.Center,
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.lists_empty_favorites_title),
+                                            style = MaterialTheme.typography.titleMedium
+                                        )
+                                        Spacer(modifier = Modifier.height(6.dp))
+                                        Text(
+                                            text = stringResource(R.string.lists_empty_favorites_body),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
+                                } else {
+                                    LazyColumn(
+                                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        itemsIndexed(
+                                            items = filteredFavorites,
+                                            key = { idx, item -> "fav-$idx-${item.mediaType.name}-${item.id}" }
+                                        ) { _, item ->
+                                            val itemKey = "${item.mediaType.name}-${item.id}"
+                                            WatchlistItemRow(
+                                                item = item,
+                                                isRemoving = removingFavoriteKey == itemKey,
+                                                removeIcon = Icons.Default.Favorite,
+                                                removeIconTint = MaterialTheme.colorScheme.primary,
+                                                removeContentDescription = stringResource(R.string.action_remove_favorite),
+                                                onClick = { onTitleClick(item.id, item.mediaType) },
+                                                onRemoveClick = {
+                                                    coroutineScope.launch {
+                                                        removingFavoriteKey = itemKey
+                                                        try {
+                                                            repository.setFavorite(item.id, item.mediaType, false)
+                                                            favorites = favorites.filterNot {
+                                                                it.id == item.id && it.mediaType == item.mediaType
+                                                            }
+                                                            snackbarHostState.showSnackbar(removedFavSnackbar)
+                                                        } catch (e: CancellationException) {
+                                                            throw e
+                                                        } catch (e: Exception) {
+                                                            snackbarHostState.showSnackbar(
+                                                                e.localizedMessage ?: "Couldn't update Favorites."
+                                                            )
+                                                        } finally {
+                                                            removingFavoriteKey = null
+                                                        }
+                                                    }
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        selectedTabIndex == 3 -> {
+                            // --- Tab 3: Personal TMDB Ratings (Movies, TV Shows & Episodes) ---
+                            val filteredRatings = remember(ratedItems, ratingsFilter) {
+                                when (ratingsFilter) {
+                                    RatingsFilter.ALL -> ratedItems
+                                    RatingsFilter.MOVIES -> ratedItems.filter { it.type == RatedItemType.MOVIE }
+                                    RatingsFilter.TV -> ratedItems.filter { it.type == RatedItemType.TV }
+                                    RatingsFilter.EPISODES -> ratedItems.filter { it.type == RatedItemType.EPISODE }
+                                }
+                            }
+
+                            Column(modifier = Modifier.fillMaxSize()) {
+                                LazyRow(
+                                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    items(RatingsFilter.entries) { filter ->
+                                        val label = when (filter) {
+                                            RatingsFilter.ALL -> stringResource(R.string.filter_all)
+                                            RatingsFilter.MOVIES -> stringResource(R.string.filter_movies)
+                                            RatingsFilter.TV -> stringResource(R.string.filter_tv_shows)
+                                            RatingsFilter.EPISODES -> stringResource(R.string.filter_episodes)
+                                        }
+                                        FilterChip(
+                                            selected = ratingsFilter == filter,
+                                            onClick = { ratingsFilter = filter },
+                                            label = { Text(label) }
+                                        )
+                                    }
+                                }
+
+                                if (filteredRatings.isEmpty()) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .padding(32.dp),
+                                        verticalArrangement = Arrangement.Center,
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.lists_empty_ratings_title),
+                                            style = MaterialTheme.typography.titleMedium
+                                        )
+                                        Spacer(modifier = Modifier.height(6.dp))
+                                        Text(
+                                            text = stringResource(R.string.lists_empty_ratings_body),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
+                                } else {
+                                    LazyColumn(
+                                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        itemsIndexed(
+                                            items = filteredRatings,
+                                            key = { idx, item -> "rated-$idx-${item.type.name}-${item.id}" }
+                                        ) { _, item ->
+                                            RatedItemRow(
+                                                item = item,
+                                                onClick = {
+                                                    when (item.type) {
+                                                        RatedItemType.MOVIE -> onTitleClick(item.id, MediaType.MOVIE)
+                                                        RatedItemType.TV -> onTitleClick(item.id, MediaType.TV)
+                                                        RatedItemType.EPISODE -> {
+                                                            val tvId = item.tvId
+                                                            val season = item.seasonNumber
+                                                            val episode = item.episodeNumber
+                                                            if (tvId != null && season != null && episode != null) {
+                                                                onEpisodeClick(tvId, season, episode)
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        else -> {
+                            // --- Tab 4: Personalized TMDB "For You" Recommendations ---
+                            val filteredRecs = remember(recommendations, recsFilter) {
+                                when (recsFilter) {
+                                    WatchlistFilter.ALL -> recommendations
+                                    WatchlistFilter.MOVIES -> recommendations.filter { it.mediaType == MediaType.MOVIE }
+                                    WatchlistFilter.TV -> recommendations.filter { it.mediaType == MediaType.TV }
+                                }
+                            }
+
+                            Column(modifier = Modifier.fillMaxSize()) {
+                                LazyRow(
+                                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    items(WatchlistFilter.entries) { filter ->
+                                        val label = when (filter) {
+                                            WatchlistFilter.ALL -> stringResource(R.string.filter_all)
+                                            WatchlistFilter.MOVIES -> stringResource(R.string.filter_movies)
+                                            WatchlistFilter.TV -> stringResource(R.string.filter_tv_shows)
+                                        }
+                                        FilterChip(
+                                            selected = recsFilter == filter,
+                                            onClick = { recsFilter = filter },
+                                            label = { Text(label) }
+                                        )
+                                    }
+                                }
+
+                                if (filteredRecs.isEmpty()) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .padding(32.dp),
+                                        verticalArrangement = Arrangement.Center,
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.lists_empty_for_you_title),
+                                            style = MaterialTheme.typography.titleMedium
+                                        )
+                                        Spacer(modifier = Modifier.height(6.dp))
+                                        Text(
+                                            text = stringResource(R.string.lists_empty_for_you_body),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
+                                } else {
+                                    LazyColumn(
+                                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        itemsIndexed(
+                                            items = filteredRecs,
+                                            key = { idx, item -> "rec-$idx-${item.mediaType.name}-${item.id}" }
+                                        ) { _, item ->
+                                            RecommendationItemRow(
+                                                item = item,
+                                                onClick = { onTitleClick(item.id, item.mediaType) }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -552,7 +880,10 @@ private fun WatchlistItemRow(
     item: SearchResultItem,
     isRemoving: Boolean,
     onClick: () -> Unit,
-    onRemoveClick: () -> Unit
+    onRemoveClick: () -> Unit,
+    removeIcon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Default.BookmarkRemove,
+    removeIconTint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    removeContentDescription: String = "Remove from Watchlist"
 ) {
     Card(
         modifier = Modifier
@@ -619,9 +950,161 @@ private fun WatchlistItemRow(
                     )
                 } else {
                     Icon(
-                        imageVector = Icons.Default.BookmarkRemove,
-                        contentDescription = "Remove from Watchlist",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        imageVector = removeIcon,
+                        contentDescription = removeContentDescription,
+                        tint = removeIconTint
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RatedItemRow(
+    item: RatedItem,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier.padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val thumbModifier = if (item.type == RatedItemType.EPISODE) {
+                Modifier.size(width = 88.dp, height = 56.dp)
+            } else {
+                Modifier.size(width = 50.dp, height = 75.dp)
+            }
+            val thumbType = when (item.type) {
+                RatedItemType.MOVIE -> MediaType.MOVIE
+                RatedItemType.TV, RatedItemType.EPISODE -> MediaType.TV
+            }
+
+            MediaThumbnail(
+                imageUrl = item.imageUrl,
+                mediaType = thumbType,
+                contentDescription = item.title,
+                modifier = thumbModifier,
+                shape = MaterialTheme.shapes.small
+            )
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = item.subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Spacer(modifier = Modifier.width(8.dp))
+
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.primaryContainer
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Star,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(modifier = Modifier.width(3.dp))
+                    Text(
+                        text = String.format(Locale.US, "%.1f", item.userRating),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecommendationItemRow(
+    item: SearchResultItem,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+    ) {
+        Row(
+            modifier = Modifier.padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            MediaThumbnail(
+                imageUrl = item.imageUrl,
+                mediaType = item.mediaType,
+                contentDescription = item.title,
+                modifier = Modifier.size(width = 56.dp, height = 84.dp),
+                shape = MaterialTheme.shapes.small
+            )
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = item.subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (item.rating != null) {
+                        Text(
+                            text = " • ",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = "Rating",
+                            modifier = Modifier.size(14.dp),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.width(2.dp))
+                        Text(
+                            text = String.format(Locale.US, "%.1f", item.rating),
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                }
+                if (item.overview.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = item.overview,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }

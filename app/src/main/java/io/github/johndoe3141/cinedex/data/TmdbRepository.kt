@@ -1,12 +1,18 @@
 package io.github.johndoe3141.cinedex.data
 
+import io.github.johndoe3141.cinedex.model.BrowseFeed
+import io.github.johndoe3141.cinedex.model.CollectionDetail
 import io.github.johndoe3141.cinedex.model.CreditItem
 import io.github.johndoe3141.cinedex.model.EpisodeDetail
 import io.github.johndoe3141.cinedex.model.EpisodeItem
 import io.github.johndoe3141.cinedex.model.MediaAccountState
 import io.github.johndoe3141.cinedex.model.MediaType
+import io.github.johndoe3141.cinedex.model.PagedReviewsResult
 import io.github.johndoe3141.cinedex.model.PagedSearchResult
 import io.github.johndoe3141.cinedex.model.PersonDetail
+import io.github.johndoe3141.cinedex.model.RatedItem
+import io.github.johndoe3141.cinedex.model.RatedItemType
+import io.github.johndoe3141.cinedex.model.ReviewItem
 import io.github.johndoe3141.cinedex.model.SearchFilter
 import io.github.johndoe3141.cinedex.model.SearchResultItem
 import io.github.johndoe3141.cinedex.model.SeasonDetail
@@ -20,9 +26,16 @@ import io.github.johndoe3141.cinedex.model.UserListDetail
  * Contract describing every data operation the UI needs.
  */
 interface TmdbRepository {
-    suspend fun search(query: String, filter: SearchFilter, page: Int = 1): PagedSearchResult
+    suspend fun search(
+        query: String,
+        filter: SearchFilter,
+        page: Int = 1,
+        browseFeed: BrowseFeed = BrowseFeed.TRENDING
+    ): PagedSearchResult
     suspend fun getTitleDetail(id: Int, mediaType: MediaType): TitleDetail?
     suspend fun getTitleCredits(id: Int, mediaType: MediaType): TitleCredits?
+    suspend fun getTitleReviews(id: Int, mediaType: MediaType, page: Int = 1): PagedReviewsResult
+    suspend fun getCollectionDetail(collectionId: Int): CollectionDetail?
     suspend fun getSeasonDetail(tvId: Int, seasonNumber: Int): SeasonDetail?
     suspend fun getEpisodeDetail(tvId: Int, seasonNumber: Int, episodeNumber: Int): EpisodeDetail?
     suspend fun getEpisodeCredits(tvId: Int, seasonNumber: Int, episodeNumber: Int): TitleCredits?
@@ -35,9 +48,13 @@ interface TmdbRepository {
     suspend fun addItemToList(listId: Int, mediaId: Int, mediaType: MediaType)
     suspend fun removeItemFromList(listId: Int, mediaId: Int, mediaType: MediaType)
 
-    // Watchlist & Ratings
+    // Watchlist, Favorites, Ratings & Personalized Recommendations
     suspend fun getWatchlist(): List<SearchResultItem>
+    suspend fun getFavorites(): List<SearchResultItem>
+    suspend fun getRatedItems(): List<RatedItem>
+    suspend fun getPersonalRecommendations(): List<SearchResultItem>
     suspend fun setWatchlist(mediaId: Int, mediaType: MediaType, inWatchlist: Boolean)
+    suspend fun setFavorite(mediaId: Int, mediaType: MediaType, isFavorite: Boolean)
     suspend fun getTitleAccountState(mediaId: Int, mediaType: MediaType): MediaAccountState
     suspend fun getEpisodeAccountState(tvId: Int, seasonNumber: Int, episodeNumber: Int): MediaAccountState
     suspend fun rateTitle(mediaId: Int, mediaType: MediaType, rating: Double)
@@ -167,7 +184,8 @@ class FakeTmdbRepository : TmdbRepository {
     override suspend fun search(
         query: String,
         filter: SearchFilter,
-        page: Int
+        page: Int,
+        browseFeed: BrowseFeed
     ): PagedSearchResult {
         val byFilter = when (filter) {
             SearchFilter.ALL -> sampleResults
@@ -199,6 +217,33 @@ class FakeTmdbRepository : TmdbRepository {
             crew = detail.crew
         )
     }
+
+    override suspend fun getTitleReviews(
+        id: Int,
+        mediaType: MediaType,
+        page: Int
+    ): PagedReviewsResult = PagedReviewsResult(
+        page = 1,
+        totalPages = 1,
+        totalResults = 1,
+        items = listOf(
+            ReviewItem(
+                id = "sample-review-1",
+                author = "CinemaFan",
+                username = "cinemafan",
+                rating = 9.0,
+                content = "Stunning visuals, gripping pacing, and an unforgettable score.",
+                createdDate = "2024-03-04"
+            )
+        )
+    )
+
+    override suspend fun getCollectionDetail(collectionId: Int): CollectionDetail = CollectionDetail(
+        id = collectionId,
+        name = "Dune Collection",
+        overview = "Sample offline collection overview.",
+        parts = sampleResults.filter { it.mediaType == MediaType.MOVIE }
+    )
 
     override suspend fun getSeasonDetail(tvId: Int, seasonNumber: Int): SeasonDetail {
         return SeasonDetail(
@@ -290,7 +335,26 @@ class FakeTmdbRepository : TmdbRepository {
     override suspend fun getWatchlist(): List<SearchResultItem> =
         sampleResults.filter { it.mediaType != MediaType.PERSON }
 
+    override suspend fun getFavorites(): List<SearchResultItem> =
+        sampleResults.filter { it.mediaType == MediaType.MOVIE }
+
+    override suspend fun getRatedItems(): List<RatedItem> = listOf(
+        RatedItem(
+            id = 693134,
+            type = RatedItemType.MOVIE,
+            title = "Dune: Part Two",
+            subtitle = "Movie • 2024",
+            userRating = 9.0,
+            tmdbRating = 8.2
+        )
+    )
+
+    override suspend fun getPersonalRecommendations(): List<SearchResultItem> =
+        sampleResults.filter { it.mediaType != MediaType.PERSON }
+
     override suspend fun setWatchlist(mediaId: Int, mediaType: MediaType, inWatchlist: Boolean) = Unit
+
+    override suspend fun setFavorite(mediaId: Int, mediaType: MediaType, isFavorite: Boolean) = Unit
 
     override suspend fun getTitleAccountState(mediaId: Int, mediaType: MediaType): MediaAccountState =
         MediaAccountState()
